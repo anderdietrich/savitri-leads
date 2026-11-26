@@ -110,6 +110,7 @@ function wp_unslash( $v ) {
 	}
 	return is_string( $v ) ? stripslashes( $v ) : $v;
 }
+function absint( $v ) { return abs( (int) $v ); }
 function add_action() {}
 function add_shortcode() {}
 function shortcode_atts( $pairs, $atts, $tag = '' ) { return array_merge( (array) $pairs, (array) $atts ); }
@@ -278,9 +279,13 @@ class Fake_WPDB {
 		return null;
 	}
 
+	public $row_queue = array();
+
 	public function get_row( $query ) {
 		$this->sql[] = $query;
-		return null;
+
+		// Sem fila, devolve null (nenhum lead); com fila, a próxima linha.
+		return $this->row_queue ? array_shift( $this->row_queue ) : null;
 	}
 
 	public function insert( $table, $row, $formats = null ) {
@@ -346,6 +351,7 @@ require __DIR__ . '/fields.php';
 require __DIR__ . '/store.php';
 require __DIR__ . '/notify.php';
 require __DIR__ . '/handler.php';
+require __DIR__ . '/admin.php';
 
 echo "\n----------------------------------------\n";
 printf( "PASS: %d   FAIL: %d\n", $GLOBALS['__pass'], $GLOBALS['__fail'] );

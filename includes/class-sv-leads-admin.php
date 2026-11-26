@@ -2,6 +2,9 @@
 /**
  * A planilha de leads dentro do wp-admin.
  *
+ * A marcação usa a mesma linguagem visual do painel do Savitri Bridge:
+ * hero escuro, pills de estado, cards e tabela limpa, tudo escopado em .sv-app.
+ *
  * @package savitri-leads
  */
 
@@ -72,7 +75,7 @@ function sv_leads_url( $args = array() ) {
 }
 
 /**
- * Ações de escrita (situação, anotação, exclusão, exportação).
+ * Ações de escrita (situação, exclusão, exportação).
  *
  * @return void
  */
@@ -221,7 +224,7 @@ function sv_leads_export_csv() {
 }
 
 /**
- * Estilos da tela de leads.
+ * Estilos das telas do plugin.
  *
  * @param string $hook Hook da tela.
  * @return void
@@ -233,13 +236,17 @@ function sv_leads_admin_assets( $hook ) {
 		return;
 	}
 
-	wp_enqueue_style( 'sv-leads', SV_LEADS_URL . 'assets/leads.css', array(), SV_LEADS_VERSION );
-	wp_enqueue_style( 'sv-leads-admin', SV_LEADS_URL . 'assets/admin.css', array( 'sv-leads' ), SV_LEADS_VERSION );
+	wp_enqueue_style(
+		'sv-leads-admin',
+		SV_LEADS_URL . 'assets/admin.css',
+		array(),
+		SV_LEADS_VERSION
+	);
 }
 add_action( 'admin_enqueue_scripts', 'sv_leads_admin_assets' );
 
 /**
- * A tela principal: cartões, filtros e a planilha.
+ * A tela principal: hero, indicadores, filtros e a planilha.
  *
  * @return void
  */
@@ -262,131 +269,169 @@ function sv_leads_render_list() {
 	$rows      = SV_Leads_Store::query( array_merge( $filters, array( 'per_page' => $per_page, 'page' => $page ) ) );
 	$counts    = SV_Leads_Store::counts_by_status();
 	$statuses  = SV_Leads_Store::statuses();
+	$all       = array_sum( $counts );
 	$msg       = isset( $_GET['sv_msg'] ) ? sanitize_key( wp_unslash( $_GET['sv_msg'] ) ) : '';
 	$single_id = isset( $_GET['lead'] ) ? absint( $_GET['lead'] ) : 0;
 	$single    = $single_id ? SV_Leads_Store::get( $single_id ) : null;
+	$novos     = (int) ( $counts['novo'] ?? 0 );
+	$export    = sv_leads_url( array_merge( array( 'sv_action' => 'export', '_wpnonce' => wp_create_nonce( 'sv_leads_export' ) ), $filters ) );
 	?>
-	<div class="wrap sv-leads-admin">
+	<div class="wrap sv-app">
 
-		<h1 class="wp-heading-inline"><?php esc_html_e( 'Leads', 'savitri-leads' ); ?></h1>
-		<a href="<?php echo esc_url( sv_leads_url( array( 'sv_action' => 'export', '_wpnonce' => wp_create_nonce( 'sv_leads_export' ) ) + $filters ) ); ?>" class="page-title-action"><?php esc_html_e( 'Exportar CSV', 'savitri-leads' ); ?></a>
-		<hr class="wp-header-end">
+		<header class="sv-hero">
+			<div class="sv-hero__text">
+				<p class="sv-hero__eyebrow"><?php esc_html_e( 'Savitri Leads', 'savitri-leads' ); ?></p>
+				<h1><?php esc_html_e( 'Leads', 'savitri-leads' ); ?></h1>
+				<p><?php esc_html_e( 'Tudo o que chega pelos formulários do site, direto na sua planilha.', 'savitri-leads' ); ?></p>
+			</div>
+			<div class="sv-hero__meta">
+				<span class="sv-pill <?php echo $novos > 0 ? 'sv-pill--pending' : 'sv-pill--current'; ?>">
+					<span class="sv-pill__dot"></span>
+					<?php
+					printf(
+						/* translators: %s: quantidade de leads novos */
+						esc_html( _n( '%s novo', '%s novos', $novos, 'savitri-leads' ) ),
+						esc_html( number_format_i18n( $novos ) )
+					);
+					?>
+				</span>
+				<span class="sv-pill">
+					<span class="sv-pill__dot"></span>
+					<?php
+					printf(
+						/* translators: %s: total de leads */
+						esc_html( _n( '%s lead', '%s leads', $all, 'savitri-leads' ) ),
+						esc_html( number_format_i18n( $all ) )
+					);
+					?>
+				</span>
+				<a class="sv-hero__btn" href="<?php echo esc_url( $export ); ?>">
+					<span class="sv-hero__btn-icon" aria-hidden="true">&#8595;</span>
+					<?php esc_html_e( 'Exportar CSV', 'savitri-leads' ); ?>
+				</a>
+			</div>
+		</header>
 
-		<?php if ( 'deleted' === $msg ) : ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Lead apagado.', 'savitri-leads' ); ?></p></div>
-		<?php elseif ( 'status' === $msg ) : ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Situação atualizada.', 'savitri-leads' ); ?></p></div>
-		<?php elseif ( 'notes' === $msg ) : ?>
-			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Anotação salva.', 'savitri-leads' ); ?></p></div>
-		<?php elseif ( 'error' === $msg ) : ?>
-			<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Não foi possível atualizar. Tente de novo.', 'savitri-leads' ); ?></p></div>
-		<?php endif; ?>
+		<?php foreach ( sv_leads_admin_messages( $msg ) as $alert ) : ?>
+			<div class="sv-alert sv-alert--<?php echo esc_attr( $alert[0] ); ?>">
+				<span class="sv-alert__body"><?php echo esc_html( $alert[1] ); ?></span>
+			</div>
+		<?php endforeach; ?>
 
-		<ul class="sv-cards">
+		<ul class="sv-stats">
 			<?php foreach ( $statuses as $key => $label ) : ?>
-				<li class="sv-card<?php echo $filters['status'] === $key ? ' is-active' : ''; ?>">
-					<a href="<?php echo esc_url( sv_leads_url( array( 'status' => $filters['status'] === $key ? '' : $key ) ) ); ?>">
-						<span class="sv-card__num"><?php echo esc_html( number_format_i18n( $counts[ $key ] ?? 0 ) ); ?></span>
-						<span class="sv-card__label"><?php echo esc_html( $label ); ?></span>
+				<?php $is_active = $filters['status'] === $key; ?>
+				<li class="sv-stat sv-stat--<?php echo esc_attr( $key ); ?><?php echo $is_active ? ' is-active' : ''; ?>">
+					<a href="<?php echo esc_url( sv_leads_url( array( 'status' => $is_active ? '' : $key ) ) ); ?>">
+						<span class="sv-stat__num"><?php echo esc_html( number_format_i18n( $counts[ $key ] ?? 0 ) ); ?></span>
+						<span class="sv-stat__label"><?php echo esc_html( $label ); ?></span>
 					</a>
 				</li>
 			<?php endforeach; ?>
-			<li class="sv-card sv-card--total">
-				<a href="<?php echo esc_url( sv_leads_url() ); ?>">
-					<span class="sv-card__num"><?php echo esc_html( number_format_i18n( array_sum( $counts ) ) ); ?></span>
-					<span class="sv-card__label"><?php esc_html_e( 'Total de leads', 'savitri-leads' ); ?></span>
-				</a>
-			</li>
 		</ul>
-
-		<form method="get" class="sv-filters">
-			<input type="hidden" name="page" value="sv-leads">
-			<?php if ( $filters['status'] ) : ?>
-				<input type="hidden" name="status" value="<?php echo esc_attr( $filters['status'] ); ?>">
-			<?php endif; ?>
-			<p class="sv-filters__row">
-				<label class="screen-reader-text" for="sv-s"><?php esc_html_e( 'Buscar', 'savitri-leads' ); ?></label>
-				<input type="search" id="sv-s" name="s" value="<?php echo esc_attr( $filters['s'] ); ?>" placeholder="<?php esc_attr_e( 'Nome, e-mail, empresa ou telefone', 'savitri-leads' ); ?>">
-				<label class="sv-filters__date">
-					<span><?php esc_html_e( 'De', 'savitri-leads' ); ?></span>
-					<input type="date" name="from" value="<?php echo esc_attr( $filters['from'] ); ?>">
-				</label>
-				<label class="sv-filters__date">
-					<span><?php esc_html_e( 'Até', 'savitri-leads' ); ?></span>
-					<input type="date" name="to" value="<?php echo esc_attr( $filters['to'] ); ?>">
-				</label>
-				<button type="submit" class="button"><?php esc_html_e( 'Filtrar', 'savitri-leads' ); ?></button>
-				<?php if ( $filters['s'] || $filters['from'] || $filters['to'] || $filters['status'] ) : ?>
-					<a href="<?php echo esc_url( sv_leads_url() ); ?>" class="button-link"><?php esc_html_e( 'Limpar', 'savitri-leads' ); ?></a>
-				<?php endif; ?>
-			</p>
-		</form>
 
 		<?php if ( $single ) : ?>
 			<?php sv_leads_render_detail( $single ); ?>
 		<?php endif; ?>
 
-		<p class="sv-count">
-			<?php
-			printf(
-				/* translators: %s: quantidade de leads */
-				esc_html( _n( '%s lead encontrado', '%s leads encontrados', $total, 'savitri-leads' ) ),
-				esc_html( number_format_i18n( $total ) )
-			);
-			?>
-		</p>
+		<section class="sv-card">
+			<div class="sv-card__head">
+				<div>
+					<h2 class="sv-card__title"><?php esc_html_e( 'Planilha de leads', 'savitri-leads' ); ?></h2>
+					<p class="sv-card__hint">
+						<?php
+						printf(
+							/* translators: %s: quantidade de leads encontrados */
+							esc_html( _n( '%s lead encontrado', '%s leads encontrados', $total, 'savitri-leads' ) ),
+							esc_html( number_format_i18n( $total ) )
+						);
+						?>
+					</p>
+				</div>
+			</div>
 
-		<table class="wp-list-table widefat fixed striped sv-table">
-			<thead>
-				<tr>
-					<th class="sv-col-date"><?php esc_html_e( 'Data', 'savitri-leads' ); ?></th>
-					<th><?php esc_html_e( 'Nome', 'savitri-leads' ); ?></th>
-					<th><?php esc_html_e( 'Contato', 'savitri-leads' ); ?></th>
-					<th><?php esc_html_e( 'Empresa', 'savitri-leads' ); ?></th>
-					<th><?php esc_html_e( 'Interesse', 'savitri-leads' ); ?></th>
-					<th class="sv-col-status"><?php esc_html_e( 'Situação', 'savitri-leads' ); ?></th>
-					<th class="sv-col-actions"><?php esc_html_e( 'Ações', 'savitri-leads' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-			<?php if ( ! $rows ) : ?>
-				<tr>
-					<td colspan="7" class="sv-empty">
-						<?php esc_html_e( 'Nenhum lead ainda. Quando alguém preencher o formulário, aparece aqui.', 'savitri-leads' ); ?>
-					</td>
-				</tr>
-			<?php else : ?>
-				<?php foreach ( $rows as $row ) : ?>
+			<form method="get" class="sv-bar">
+				<input type="hidden" name="page" value="sv-leads">
+				<?php if ( $filters['status'] ) : ?>
+					<input type="hidden" name="status" value="<?php echo esc_attr( $filters['status'] ); ?>">
+				<?php endif; ?>
+
+				<div class="sv-bar__search">
+					<label class="screen-reader-text" for="sv-s"><?php esc_html_e( 'Buscar', 'savitri-leads' ); ?></label>
+					<input type="search" id="sv-s" name="s" value="<?php echo esc_attr( $filters['s'] ); ?>" placeholder="<?php esc_attr_e( 'Nome, e-mail, empresa ou telefone', 'savitri-leads' ); ?>">
+				</div>
+
+				<label class="sv-bar__date">
+					<span><?php esc_html_e( 'De', 'savitri-leads' ); ?></span>
+					<input type="date" name="from" value="<?php echo esc_attr( $filters['from'] ); ?>">
+				</label>
+
+				<label class="sv-bar__date">
+					<span><?php esc_html_e( 'Até', 'savitri-leads' ); ?></span>
+					<input type="date" name="to" value="<?php echo esc_attr( $filters['to'] ); ?>">
+				</label>
+
+				<button type="submit" class="button"><?php esc_html_e( 'Filtrar', 'savitri-leads' ); ?></button>
+
+				<?php if ( $filters['s'] || $filters['from'] || $filters['to'] || $filters['status'] ) : ?>
+					<a href="<?php echo esc_url( sv_leads_url() ); ?>" class="sv-bar__clear"><?php esc_html_e( 'Limpar', 'savitri-leads' ); ?></a>
+				<?php endif; ?>
+			</form>
+
+			<table class="sv-table">
+				<thead>
 					<tr>
-						<td class="sv-col-date"><?php echo esc_html( SV_Leads_Store::local_date( (string) $row->created_at ) ); ?></td>
-						<td>
-							<strong>
-								<a href="<?php echo esc_url( sv_leads_url( array( 'lead' => (int) $row->id ) ) ); ?>"><?php echo esc_html( (string) $row->name ); ?></a>
-							</strong>
-						</td>
-						<td>
-							<a href="mailto:<?php echo esc_attr( (string) $row->email ); ?>"><?php echo esc_html( (string) $row->email ); ?></a><br>
-							<span class="sv-muted"><?php echo esc_html( (string) $row->phone ); ?></span>
-						</td>
-						<td><?php echo esc_html( (string) $row->company ); ?></td>
-						<td><?php echo esc_html( sv_leads_option_label( 'interest', (string) $row->interest ) ); ?></td>
-						<td class="sv-col-status">
-							<span class="sv-pill sv-pill--<?php echo esc_attr( (string) $row->status ); ?>"><?php echo esc_html( $statuses[ (string) $row->status ] ?? (string) $row->status ); ?></span>
-						</td>
-						<td class="sv-col-actions">
-							<a href="<?php echo esc_url( sv_leads_url( array( 'lead' => (int) $row->id ) ) ); ?>"><?php esc_html_e( 'Abrir', 'savitri-leads' ); ?></a>
-							<span aria-hidden="true">·</span>
-							<a class="sv-danger" href="<?php echo esc_url( sv_leads_url( array( 'sv_action' => 'delete', 'lead' => (int) $row->id, '_wpnonce' => wp_create_nonce( 'sv_leads_delete' ) ) ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Apagar este lead? Não dá para desfazer.', 'savitri-leads' ) ); ?>');"><?php esc_html_e( 'Apagar', 'savitri-leads' ); ?></a>
+						<th class="sv-col-date"><?php esc_html_e( 'Recebido', 'savitri-leads' ); ?></th>
+						<th><?php esc_html_e( 'Lead', 'savitri-leads' ); ?></th>
+						<th><?php esc_html_e( 'Contato', 'savitri-leads' ); ?></th>
+						<th><?php esc_html_e( 'Interesse', 'savitri-leads' ); ?></th>
+						<th class="sv-col-status"><?php esc_html_e( 'Situação', 'savitri-leads' ); ?></th>
+						<th class="sv-col-actions"><?php esc_html_e( 'Ações', 'savitri-leads' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+				<?php if ( ! $rows ) : ?>
+					<tr>
+						<td colspan="6">
+							<div class="sv-empty">
+								<strong><?php esc_html_e( 'Nenhum lead por aqui ainda', 'savitri-leads' ); ?></strong>
+								<?php esc_html_e( 'Quando alguém preencher o formulário do site, o registro aparece nesta planilha.', 'savitri-leads' ); ?>
+							</div>
 						</td>
 					</tr>
-				<?php endforeach; ?>
-			<?php endif; ?>
-			</tbody>
-		</table>
+				<?php else : ?>
+					<?php foreach ( $rows as $row ) : ?>
+						<tr>
+							<td class="sv-col-date">
+								<span class="sv-name"><?php echo esc_html( SV_Leads_Store::local_date( (string) $row->created_at ) ); ?></span>
+								<span class="sv-sub"><?php echo esc_html( (string) $row->source ); ?></span>
+							</td>
+							<td>
+								<a class="sv-name sv-name--link" href="<?php echo esc_url( sv_leads_url( array( 'lead' => (int) $row->id ) ) ); ?>"><?php echo esc_html( (string) $row->name ); ?></a>
+								<span class="sv-sub"><?php echo esc_html( (string) $row->company ); ?></span>
+							</td>
+							<td>
+								<a class="sv-link" href="mailto:<?php echo esc_attr( (string) $row->email ); ?>"><?php echo esc_html( (string) $row->email ); ?></a>
+								<span class="sv-sub"><?php echo esc_html( (string) $row->phone ); ?></span>
+							</td>
+							<td><?php echo esc_html( sv_leads_option_label( 'interest', (string) $row->interest ) ); ?></td>
+							<td class="sv-col-status">
+								<span class="sv-tag sv-tag--<?php echo esc_attr( (string) $row->status ); ?>"><?php echo esc_html( $statuses[ (string) $row->status ] ?? (string) $row->status ); ?></span>
+							</td>
+							<td class="sv-col-actions">
+								<div class="sv-actions">
+									<a class="button sv-btn--xs" href="<?php echo esc_url( sv_leads_url( array( 'lead' => (int) $row->id ) ) ); ?>"><?php esc_html_e( 'Abrir', 'savitri-leads' ); ?></a>
+									<a class="button sv-btn--xs sv-btn--danger" href="<?php echo esc_url( sv_leads_url( array( 'sv_action' => 'delete', 'lead' => (int) $row->id, '_wpnonce' => wp_create_nonce( 'sv_leads_delete' ) ) ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Apagar este lead? Não dá para desfazer.', 'savitri-leads' ) ); ?>');"><?php esc_html_e( 'Apagar', 'savitri-leads' ); ?></a>
+								</div>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				<?php endif; ?>
+				</tbody>
+			</table>
 
-		<?php if ( $pages > 1 ) : ?>
-			<div class="tablenav bottom">
-				<div class="tablenav-pages">
+			<?php if ( $pages > 1 ) : ?>
+				<div class="sv-pager">
 					<?php
 					echo wp_kses_post(
 						paginate_links(
@@ -395,17 +440,34 @@ function sv_leads_render_list() {
 								'format'    => '',
 								'current'   => $page,
 								'total'     => $pages,
-								'prev_text' => '‹',
-								'next_text' => '›',
+								'prev_text' => '&lsaquo;',
+								'next_text' => '&rsaquo;',
 							)
 						)
 					);
 					?>
 				</div>
-			</div>
-		<?php endif; ?>
+			<?php endif; ?>
+		</section>
 	</div>
 	<?php
+}
+
+/**
+ * Mensagens de retorno das ações, no formato de aviso do painel.
+ *
+ * @param string $msg Chave da mensagem.
+ * @return array<int,array{0:string,1:string}> Pares [tipo, texto].
+ */
+function sv_leads_admin_messages( $msg ) {
+	$map = array(
+		'deleted' => array( 'ok', __( 'Lead apagado.', 'savitri-leads' ) ),
+		'status'  => array( 'ok', __( 'Situação atualizada.', 'savitri-leads' ) ),
+		'notes'   => array( 'ok', __( 'Anotação salva.', 'savitri-leads' ) ),
+		'error'   => array( 'error', __( 'Não foi possível atualizar. Tente de novo.', 'savitri-leads' ) ),
+	);
+
+	return isset( $map[ $msg ] ) ? array( $map[ $msg ] ) : array();
 }
 
 /**
@@ -417,23 +479,30 @@ function sv_leads_render_list() {
 function sv_leads_render_detail( $lead ) {
 	$statuses = SV_Leads_Store::statuses();
 	$fields   = sv_leads_fields();
+	$wa       = preg_replace( '/\D/', '', (string) $lead->phone );
 	?>
-	<div class="sv-detail">
-		<div class="sv-detail__head">
+	<section class="sv-card sv-detail">
+		<div class="sv-card__head">
 			<div>
-				<h2 class="sv-detail__title"><?php echo esc_html( (string) $lead->name ); ?></h2>
-				<p class="sv-detail__meta">
+				<h2 class="sv-card__title"><?php echo esc_html( (string) $lead->name ); ?></h2>
+				<p class="sv-card__hint">
 					<?php echo esc_html( (string) $lead->company ); ?> ·
 					<?php echo esc_html( SV_Leads_Store::local_date( (string) $lead->created_at ) ); ?> ·
 					<?php echo esc_html( (string) $lead->source ); ?>
 				</p>
 			</div>
-			<a href="<?php echo esc_url( sv_leads_url() ); ?>" class="button"><?php esc_html_e( 'Fechar', 'savitri-leads' ); ?></a>
+			<div class="sv-detail__tools">
+				<?php if ( $wa ) : ?>
+					<a class="button" href="https://wa.me/55<?php echo esc_attr( $wa ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp', 'savitri-leads' ); ?></a>
+				<?php endif; ?>
+				<a class="button" href="mailto:<?php echo esc_attr( (string) $lead->email ); ?>"><?php esc_html_e( 'E-mail', 'savitri-leads' ); ?></a>
+				<a class="button" href="<?php echo esc_url( sv_leads_url() ); ?>"><?php esc_html_e( 'Fechar', 'savitri-leads' ); ?></a>
+			</div>
 		</div>
 
 		<div class="sv-detail__grid">
 			<div class="sv-detail__data">
-				<dl>
+				<dl class="sv-info">
 					<?php foreach ( $fields as $key => $field ) : ?>
 						<?php
 						$value = (string) ( $lead->$key ?? '' );
@@ -446,36 +515,33 @@ function sv_leads_render_detail( $lead ) {
 							continue;
 						}
 						?>
-						<dt><?php echo esc_html( sv_leads_admin_label( $key ) ); ?></dt>
-						<dd>
-							<?php if ( 'email' === $key ) : ?>
-								<a href="mailto:<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $value ); ?></a>
-							<?php elseif ( 'phone' === $key ) : ?>
-								<a href="https://wa.me/55<?php echo esc_attr( preg_replace( '/\D/', '', $value ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $value ); ?></a>
-							<?php else : ?>
-								<?php echo nl2br( esc_html( $value ) ); ?>
-							<?php endif; ?>
-						</dd>
+						<div class="sv-info__row">
+							<dt><?php echo esc_html( sv_leads_admin_label( $key ) ); ?></dt>
+							<dd><?php echo nl2br( esc_html( $value ) ); ?></dd>
+						</div>
 					<?php endforeach; ?>
+
 					<?php if ( $lead->page_url ) : ?>
-						<dt><?php esc_html_e( 'Página', 'savitri-leads' ); ?></dt>
-						<dd><a href="<?php echo esc_url( (string) $lead->page_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) $lead->page_url ); ?></a></dd>
+						<div class="sv-info__row">
+							<dt><?php esc_html_e( 'Página', 'savitri-leads' ); ?></dt>
+							<dd><a class="sv-link" href="<?php echo esc_url( (string) $lead->page_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) $lead->page_url ); ?></a></dd>
+						</div>
 					<?php endif; ?>
 				</dl>
 			</div>
 
 			<div class="sv-detail__side">
 				<p class="sv-detail__label"><?php esc_html_e( 'Situação', 'savitri-leads' ); ?></p>
-				<p>
+				<div class="sv-status-picker">
 					<?php foreach ( $statuses as $key => $label ) : ?>
-						<a class="sv-pill sv-pill--<?php echo esc_attr( $key ); ?><?php echo (string) $lead->status === $key ? ' is-active' : ''; ?>"
+						<a class="sv-tag sv-tag--<?php echo esc_attr( $key ); ?><?php echo (string) $lead->status === $key ? ' is-active' : ''; ?>"
 							href="<?php echo esc_url( sv_leads_url( array( 'sv_action' => 'status', 'lead' => (int) $lead->id, 'status' => $key, '_wpnonce' => wp_create_nonce( 'sv_leads_status' ) ) ) ); ?>">
 							<?php echo esc_html( $label ); ?>
 						</a>
 					<?php endforeach; ?>
-				</p>
+				</div>
 
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sv-detail__notes">
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sv-notes">
 					<input type="hidden" name="action" value="sv_leads_notes">
 					<input type="hidden" name="lead_id" value="<?php echo esc_attr( (string) $lead->id ); ?>">
 					<?php wp_nonce_field( 'sv_leads_notes' ); ?>
@@ -485,7 +551,7 @@ function sv_leads_render_detail( $lead ) {
 				</form>
 			</div>
 		</div>
-	</div>
+	</section>
 	<?php
 }
 
@@ -501,34 +567,102 @@ function sv_leads_render_settings() {
 
 	$log = get_option( 'sv_leads_log', array() );
 	?>
-	<div class="wrap sv-leads-admin">
-		<h1><?php esc_html_e( 'Configurações dos leads', 'savitri-leads' ); ?></h1>
+	<div class="wrap sv-app">
 
-		<form method="post" action="options.php">
-			<?php settings_fields( 'sv_leads' ); ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="sv_leads_email"><?php esc_html_e( 'E-mail que recebe cada lead', 'savitri-leads' ); ?></label></th>
-					<td>
-						<input type="email" id="sv_leads_email" name="sv_leads_email" class="regular-text" value="<?php echo esc_attr( sv_leads_notify_email() ); ?>">
-						<p class="description"><?php esc_html_e( 'Enviado pelo Resend, que já está ativo no site. O lead fica salvo na planilha do WordPress mesmo se o e-mail falhar.', 'savitri-leads' ); ?></p>
-					</td>
-				</tr>
-			</table>
-			<?php submit_button(); ?>
-		</form>
+		<header class="sv-hero">
+			<div class="sv-hero__text">
+				<p class="sv-hero__eyebrow"><?php esc_html_e( 'Savitri Leads', 'savitri-leads' ); ?></p>
+				<h1><?php esc_html_e( 'Configurações', 'savitri-leads' ); ?></h1>
+				<p><?php esc_html_e( 'Para onde vão os leads e como usar o formulário no site.', 'savitri-leads' ); ?></p>
+			</div>
+			<div class="sv-hero__meta">
+				<span class="sv-pill sv-pill--current">
+					<span class="sv-pill__dot"></span>
+					<?php
+					printf(
+						/* translators: %s: versão do plugin */
+						esc_html__( 'Versão %s', 'savitri-leads' ),
+						esc_html( SV_LEADS_VERSION )
+					);
+					?>
+				</span>
+			</div>
+		</header>
 
-		<h2><?php esc_html_e( 'Como usar o formulário', 'savitri-leads' ); ?></h2>
-		<p><?php esc_html_e( 'Cole o shortcode abaixo em qualquer página, post ou widget de shortcode do Elementor:', 'savitri-leads' ); ?></p>
-		<p><code>[savitri_leads]</code></p>
-		<p class="description"><?php esc_html_e( 'Parâmetros opcionais: source="nome-da-origem", titulo="...", subtitulo="..."', 'savitri-leads' ); ?></p>
+		<div class="sv-grid">
+			<div>
+				<section class="sv-card">
+					<div class="sv-card__head">
+						<div>
+							<h2 class="sv-card__title"><?php esc_html_e( 'Destino dos leads', 'savitri-leads' ); ?></h2>
+							<p class="sv-card__hint"><?php esc_html_e( 'O lead é sempre gravado na planilha. O e-mail é um aviso adicional.', 'savitri-leads' ); ?></p>
+						</div>
+					</div>
+					<div class="sv-card__body">
+						<form method="post" action="options.php">
+							<?php settings_fields( 'sv_leads' ); ?>
+							<div class="sv-field">
+								<label for="sv_leads_email"><?php esc_html_e( 'E-mail que recebe cada lead', 'savitri-leads' ); ?></label>
+								<input type="email" id="sv_leads_email" name="sv_leads_email" value="<?php echo esc_attr( sv_leads_notify_email() ); ?>">
+								<p class="sv-help"><?php esc_html_e( 'Enviado pelo wp_mail(), com o provedor que o site já usa. Se o e-mail falhar, o lead continua salvo na planilha.', 'savitri-leads' ); ?></p>
+							</div>
+							<p class="sv-submit">
+								<button type="submit" class="button button-primary"><?php esc_html_e( 'Salvar', 'savitri-leads' ); ?></button>
+							</p>
+						</form>
+					</div>
+				</section>
 
-		<h2><?php esc_html_e( 'Últimos envios', 'savitri-leads' ); ?></h2>
-		<?php if ( ! $log ) : ?>
-			<p><?php esc_html_e( 'Nada registrado ainda.', 'savitri-leads' ); ?></p>
-		<?php else : ?>
-			<pre class="sv-log"><?php echo esc_html( implode( "\n", (array) $log ) ); ?></pre>
-		<?php endif; ?>
+				<section class="sv-card">
+					<div class="sv-card__head">
+						<div>
+							<h2 class="sv-card__title"><?php esc_html_e( 'Últimos envios', 'savitri-leads' ); ?></h2>
+							<p class="sv-card__hint"><?php esc_html_e( 'Registro técnico de cada formulário recebido.', 'savitri-leads' ); ?></p>
+						</div>
+					</div>
+					<div class="sv-card__body">
+						<?php if ( ! $log ) : ?>
+							<div class="sv-empty">
+								<strong><?php esc_html_e( 'Nada registrado ainda', 'savitri-leads' ); ?></strong>
+								<?php esc_html_e( 'Os envios aparecem aqui conforme chegarem.', 'savitri-leads' ); ?>
+							</div>
+						<?php else : ?>
+							<pre class="sv-log"><?php echo esc_html( implode( "\n", (array) $log ) ); ?></pre>
+						<?php endif; ?>
+					</div>
+				</section>
+			</div>
+
+			<aside class="sv-side">
+				<section class="sv-card">
+					<div class="sv-card__head">
+						<h2 class="sv-card__title"><?php esc_html_e( 'Como usar', 'savitri-leads' ); ?></h2>
+					</div>
+					<div class="sv-card__body">
+						<p class="sv-side__text"><?php esc_html_e( 'Cole o shortcode em qualquer página, post ou widget de shortcode do Elementor:', 'savitri-leads' ); ?></p>
+						<code class="sv-code">[savitri_leads]</code>
+						<p class="sv-help"><?php esc_html_e( 'Parâmetros opcionais: source, titulo e subtitulo.', 'savitri-leads' ); ?></p>
+						<pre class="sv-code sv-code--block">[savitri_leads
+  source="planilhas-inteligentes"
+  titulo="Receba seu diagnóstico"]</pre>
+					</div>
+				</section>
+
+				<section class="sv-card">
+					<div class="sv-card__head">
+						<h2 class="sv-card__title"><?php esc_html_e( 'Proteções ativas', 'savitri-leads' ); ?></h2>
+					</div>
+					<div class="sv-card__body">
+						<ul class="sv-checks">
+							<li><?php esc_html_e( 'Nonce em cada envio', 'savitri-leads' ); ?></li>
+							<li><?php esc_html_e( 'Honeypot contra robô', 'savitri-leads' ); ?></li>
+							<li><?php esc_html_e( 'Limite de 5 envios por IP a cada 10 min', 'savitri-leads' ); ?></li>
+							<li><?php esc_html_e( 'Validação de e-mail e WhatsApp com DDD', 'savitri-leads' ); ?></li>
+						</ul>
+					</div>
+				</section>
+			</aside>
+		</div>
 	</div>
 	<?php
 }

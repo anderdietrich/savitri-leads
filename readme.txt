@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,13 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.1.0 =
+* Painel redesenhado na mesma linguagem visual do Savitri Bridge: cabeçalho escuro,
+  pills de estado, indicadores por situação, cards com cabeçalho e tabela própria
+* Configurações em duas colunas, com shortcode e proteções à vista
+* Ícone próprio no menu do wp-admin
+* 227 asserções de teste, incluindo a marcação das telas
 
 = 2.0.0 =
 * Planilha própria no WordPress (tabela `wp_sv_leads`), com tela de leads completa

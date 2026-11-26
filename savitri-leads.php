@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Savitri Leads
  * Description:       Formulário de captação com planilha própria no WordPress: guarda cada envio em uma tabela, com busca, filtros, situação e exportação para CSV.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Anderson Dietrich
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SV_LEADS_VERSION', '2.0.0' );
+define( 'SV_LEADS_VERSION', '2.1.0' );
 define( 'SV_LEADS_FILE', __FILE__ );
 define( 'SV_LEADS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SV_LEADS_URL', plugin_dir_url( __FILE__ ) );
