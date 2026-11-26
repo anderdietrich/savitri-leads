@@ -83,11 +83,12 @@ class SV_Leads_Store {
 	 */
 	public static function statuses() {
 		return array(
-			'novo'        => __( 'Novo', 'savitri-leads' ),
-			'contatado'   => __( 'Contatado', 'savitri-leads' ),
-			'qualificado' => __( 'Qualificado', 'savitri-leads' ),
-			'ganho'       => __( 'Ganho', 'savitri-leads' ),
-			'perdido'     => __( 'Perdido', 'savitri-leads' ),
+			'novo'           => __( 'Novo', 'savitri-leads' ),
+			'contatado'      => __( 'Contatado', 'savitri-leads' ),
+			'qualificado'    => __( 'Qualificado', 'savitri-leads' ),
+			'desqualificado' => __( 'Desqualificado', 'savitri-leads' ),
+			'ganho'          => __( 'Ganho', 'savitri-leads' ),
+			'perdido'        => __( 'Perdido', 'savitri-leads' ),
 		);
 	}
 

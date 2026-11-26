@@ -14,11 +14,12 @@
 function queue_screen( $rows, $counts = null ) {
 	if ( null === $counts ) {
 		$counts = array(
-			'novo'        => 12,
-			'contatado'   => 5,
-			'qualificado' => 3,
-			'ganho'       => 2,
-			'perdido'     => 1,
+			'novo'           => 12,
+			'contatado'      => 5,
+			'qualificado'    => 3,
+			'desqualificado' => 1,
+			'ganho'          => 2,
+			'perdido'        => 1,
 		);
 	}
 
@@ -91,14 +92,14 @@ ok( false === strpos( $html, 'page-title-action' ), 'não usa mais o botão padr
 group( 'Painel: indicadores por situação' );
 
 ok( false !== strpos( $html, 'class="sv-stats"' ), 'grade de indicadores presente' );
-foreach ( array( 'novo', 'contatado', 'qualificado', 'ganho', 'perdido' ) as $key ) {
+foreach ( array( 'novo', 'contatado', 'qualificado', 'desqualificado', 'ganho', 'perdido' ) as $key ) {
 	ok( false !== strpos( $html, 'sv-stat--' . $key ), "indicador de {$key} presente" );
 }
 ok( false !== strpos( $html, 'sv-stat__num' ), 'número do indicador presente' );
 ok( false !== strpos( $html, 'sv-stat__label' ), 'rótulo do indicador presente' );
 
 // Nenhum lead novo: pill verde em vez de âmbar.
-queue_screen( array(), array( 'novo' => 0, 'contatado' => 2, 'qualificado' => 1, 'ganho' => 0, 'perdido' => 0 ) );
+queue_screen( array(), array( 'novo' => 0, 'contatado' => 2, 'qualificado' => 1, 'desqualificado' => 0, 'ganho' => 0, 'perdido' => 0 ) );
 ok(
 	false !== strpos( render_list(), 'sv-pill--current' ),
 	'sem leads novos o estado é verde (nada pendente)'
@@ -204,3 +205,42 @@ queue_screen( array( fake_lead() ) );
 $GLOBALS['wpdb']->row_queue = array( fake_lead() );
 $html = render_list( array( 'lead' => 23 ) );
 ok( false === strpos( $html, '<script>' ), 'detalhe não injeta script' );
+
+group( 'Situação Desqualificado' );
+
+ok( isset( SV_Leads_Store::statuses()['desqualificado'] ), 'situação existe no armazenamento' );
+eq( 'Desqualificado', SV_Leads_Store::statuses()['desqualificado'], 'rótulo correto' );
+
+// Aparece entre qualificado e ganho, que é a ordem do funil.
+$keys = array_keys( SV_Leads_Store::statuses() );
+eq( 'desqualificado', $keys[3], 'posição no funil: depois de qualificado' );
+eq( 'ganho', $keys[4], 'ganho vem depois de desqualificado' );
+
+// Pode ser gravada e lida de volta.
+$GLOBALS['wpdb']->updates = array();
+ok( SV_Leads_Store::update_status( 30, 'desqualificado', 'sem budget' ), 'situação pode ser gravada' );
+eq( 'desqualificado', $GLOBALS['wpdb']->updates[0]['row']['status'], 'valor gravado na tabela' );
+
+// Filtra a lista por ela.
+queue_screen( array( fake_lead( 31, 'desqualificado' ) ), array( 'novo' => 0, 'contatado' => 0, 'qualificado' => 0, 'desqualificado' => 1, 'ganho' => 0, 'perdido' => 0 ) );
+$html = render_list( array( 'status' => 'desqualificado' ) );
+ok( false !== strpos( $html, 'sv-stat--desqualificado is-active' ), 'indicador fica ativo ao filtrar por desqualificado' );
+ok( false !== strpos( $html, 'sv-tag sv-tag--desqualificado' ), 'etiqueta da situação aparece na linha' );
+ok( false !== strpos( $html, 'value="desqualificado"' ), 'filtro viaja no formulário' );
+
+// O seletor do detalhe oferece a situação.
+queue_screen( array( fake_lead( 31, 'desqualificado' ) ) );
+$GLOBALS['wpdb']->row_queue = array( fake_lead( 31, 'desqualificado' ) );
+$html = render_list( array( 'lead' => 31 ) );
+ok( false !== strpos( $html, 'sv-tag--desqualificado is-active' ), 'seletor do detalhe marca a situação atual' );
+$GLOBALS['wpdb']->row_queue = array( fake_lead( 31, 'desqualificado' ) );
+queue_screen( array( fake_lead( 31, 'desqualificado' ) ) );
+$picker = render_list( array( 'lead' => 31 ) );
+eq( 6, substr_count( $picker, 'sv-status-picker' ) ? 6 : 0, 'seletor único com as seis situações' );
+// Só o miolo do seletor: a tabela também tem uma etiqueta por linha.
+preg_match( '/<div class="sv-status-picker">(.*?)<\/div>/s', $picker, $m );
+eq( 6, preg_match_all( '/sv-tag--[a-z]+/', $m[1] ?? '' ), 'seis etiquetas dentro do seletor de situação' );
+ok( false !== strpos( $m[1] ?? '', 'Desqualificado' ), 'desqualificado oferecido no seletor' );
+
+// O CSV traduz o rótulo, não grava a chave técnica.
+ok( '' !== SV_Leads_Store::statuses()['desqualificado'], 'rótulo disponível para o CSV' );

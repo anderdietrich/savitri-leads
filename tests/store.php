@@ -155,21 +155,23 @@ eq( array( 'id' => 12 ), $GLOBALS['wpdb']->deletes[0]['where'], 'delete vai pelo
 group( 'Situações e datas' );
 
 $st = SV_Leads_Store::statuses();
-eq( 5, count( $st ), 'cinco situações definidas' );
-ok( isset( $st['novo'], $st['contatado'], $st['qualificado'], $st['ganho'], $st['perdido'] ), 'situações esperadas presentes' );
+eq( 6, count( $st ), 'seis situações definidas' );
+ok( isset( $st['novo'], $st['contatado'], $st['qualificado'], $st['desqualificado'], $st['ganho'], $st['perdido'] ), 'situações esperadas presentes' );
 
 // Contagem por situação: situações sem leads aparecem com zero.
 $GLOBALS['wpdb']->results_queue = array(
 	array(
 		(object) array( 'status' => 'novo', 'total' => 3 ),
+		(object) array( 'status' => 'desqualificado', 'total' => 2 ),
 		(object) array( 'status' => 'ganho', 'total' => 1 ),
 	),
 );
 
 $counts = SV_Leads_Store::counts_by_status();
-eq( 5, count( $counts ), 'todas as cinco situações aparecem na contagem' );
+eq( 6, count( $counts ), 'todas as seis situações aparecem na contagem' );
 eq( 3, $counts['novo'], 'contagem de novos' );
 eq( 1, $counts['ganho'], 'contagem de ganhos' );
+eq( 2, $counts['desqualificado'], 'contagem de desqualificados' );
 eq( 0, $counts['perdido'], 'situação sem leads vem com zero' );
 
 eq( '', SV_Leads_Store::local_date( '' ), 'data vazia vira vazio' );

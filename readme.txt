@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,11 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.1.1 =
+* Nova situação "Desqualificado", entre Qualificado e Ganho: indicador próprio na
+  tela de leads, etiqueta própria e opção no seletor do detalhe
+* 243 asserções de teste
 
 = 2.1.0 =
 * Painel redesenhado na mesma linguagem visual do Savitri Bridge: cabeçalho escuro,
