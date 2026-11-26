@@ -1,0 +1,288 @@
+/* Painel de leads — escopado em .sv-leads-admin para não herdar o wp-admin além do necessário. */
+
+.sv-leads-admin .sv-cards {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 12px;
+	margin: 18px 0 20px;
+	padding: 0;
+	list-style: none;
+}
+
+@media (max-width: 1200px) {
+	.sv-leads-admin .sv-cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.sv-leads-admin .sv-cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.sv-leads-admin .sv-card {
+	margin: 0;
+}
+
+.sv-leads-admin .sv-card a {
+	display: block;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	text-decoration: none;
+	color: inherit;
+	transition: border-color .12s ease, box-shadow .12s ease;
+}
+
+.sv-leads-admin .sv-card a:hover,
+.sv-leads-admin .sv-card.is-active a {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1 inset;
+}
+
+.sv-leads-admin .sv-card__num {
+	display: block;
+	font-size: 22px;
+	line-height: 1.2;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.sv-leads-admin .sv-card__label {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: #646970;
+}
+
+.sv-leads-admin .sv-card--total a {
+	background: #f6f7f7;
+}
+
+/* filtros */
+
+.sv-leads-admin .sv-filters {
+	margin: 0 0 14px;
+}
+
+.sv-leads-admin .sv-filters__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+}
+
+.sv-leads-admin .sv-filters input[type="search"] {
+	min-width: 280px;
+}
+
+.sv-leads-admin .sv-filters__date {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: #646970;
+}
+
+.sv-leads-admin .sv-count {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: #646970;
+}
+
+/* tabela */
+
+.sv-leads-admin .sv-table {
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.sv-leads-admin .sv-table th {
+	font-weight: 600;
+}
+
+.sv-leads-admin .sv-table td {
+	vertical-align: top;
+	padding-top: 12px;
+	padding-bottom: 12px;
+}
+
+.sv-leads-admin .sv-col-date {
+	width: 130px;
+	white-space: nowrap;
+}
+
+.sv-leads-admin .sv-col-status {
+	width: 120px;
+}
+
+.sv-leads-admin .sv-col-actions {
+	width: 130px;
+}
+
+.sv-leads-admin .sv-muted {
+	color: #646970;
+}
+
+.sv-leads-admin .sv-danger {
+	color: #b32d2e;
+}
+
+.sv-leads-admin .sv-empty {
+	padding: 28px 12px;
+	text-align: center;
+	color: #646970;
+}
+
+/* etiquetas de situação */
+
+.sv-leads-admin .sv-pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	text-decoration: none;
+	background: #f0f0f1;
+	color: #3c434a;
+	cursor: default;
+}
+
+a.sv-pill {
+	cursor: pointer;
+}
+
+.sv-leads-admin .sv-pill--novo {
+	background: #e8f0fd;
+	color: #1256b8;
+}
+
+.sv-leads-admin .sv-pill--contatado {
+	background: #fdf3e1;
+	color: #8a5a00;
+}
+
+.sv-leads-admin .sv-pill--qualificado {
+	background: #e7f6ee;
+	color: #11603a;
+}
+
+.sv-leads-admin .sv-pill--ganho {
+	background: #11603a;
+	color: #fff;
+}
+
+.sv-leads-admin .sv-pill--perdido {
+	background: #fdecea;
+	color: #8c1d17;
+}
+
+.sv-leads-admin a.sv-pill.is-active {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+/* detalhe */
+
+.sv-leads-admin .sv-detail {
+	margin: 0 0 22px;
+	padding: 20px 22px 22px;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.sv-leads-admin .sv-detail__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 16px;
+	padding-bottom: 14px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.sv-leads-admin .sv-detail__title {
+	margin: 0 0 2px;
+	font-size: 18px;
+	line-height: 1.3;
+}
+
+.sv-leads-admin .sv-detail__meta {
+	margin: 0;
+	font-size: 13px;
+	color: #646970;
+}
+
+.sv-leads-admin .sv-detail__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 28px;
+}
+
+@media (max-width: 900px) {
+	.sv-leads-admin .sv-detail__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.sv-leads-admin .sv-detail__data dl {
+	display: grid;
+	grid-template-columns: 160px minmax(0, 1fr);
+	gap: 8px 16px;
+	margin: 0;
+}
+
+.sv-leads-admin .sv-detail__data dt {
+	font-size: 13px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.sv-leads-admin .sv-detail__data dd {
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.55;
+	color: #3c434a;
+	word-break: break-word;
+}
+
+.sv-leads-admin .sv-detail__label {
+	display: block;
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: #646970;
+}
+
+.sv-leads-admin .sv-detail__side .sv-pill {
+	margin: 0 6px 6px 0;
+}
+
+.sv-leads-admin .sv-detail__notes {
+	margin-top: 18px;
+}
+
+.sv-leads-admin .sv-detail__notes textarea {
+	width: 100%;
+	margin-bottom: 8px;
+}
+
+/* log */
+
+.sv-leads-admin .sv-log {
+	padding: 12px 14px;
+	max-height: 300px;
+	overflow: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	font-size: 12.5px;
+	line-height: 1.6;
+}

@@ -1,0 +1,605 @@
+/*
+ * Landing page — Planilhas Inteligentes
+ *
+ * Estrutura: cada <section> ocupa a largura toda da tela (fundo colorido de
+ * borda a borda) e o conteúdo interno fica preso numa coluna de 1240px.
+ * Isso evita as faixas brancas nas laterais que o max-width do tema criava.
+ */
+
+.sv-lp {
+	--lp-navy: #0d1b2b;
+	--lp-navy-2: #10243a;
+	--lp-blue: #176be0;
+	--lp-blue-dark: #1256b8;
+	--lp-ink: #0d141a;
+	--lp-muted: #5b6572;
+	--lp-line: #e6ebf2;
+	--lp-soft: #f5f8fc;
+	--lp-green: #0f8a4d;
+	--lp-w: 1240px;
+	--lp-pad: 24px;
+
+	font-family: var(--sv-font, "Outfit", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	color: var(--lp-ink);
+	line-height: 1.6;
+	font-size: 16px;
+	width: 100%;
+	overflow-x: clip;
+}
+
+.sv-lp *,
+.sv-lp *::before,
+.sv-lp *::after {
+	box-sizing: border-box;
+}
+
+.sv-lp__wrap {
+	width: 100%;
+	max-width: var(--lp-w);
+	margin: 0 auto;
+	padding: 0 var(--lp-pad);
+}
+
+.sv-lp section {
+	margin: 0;
+}
+
+/* Sangria: quando a página usa o template padrão (main com max-width), a
+   seção escapa da coluna e vai de borda a borda. Com o template de landing
+   isso não é necessário, e fica inofensivo. */
+body:not(.sv-lp-body) .sv-lp > section {
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+}
+
+
+/* ---------- página de landing (template sem cabeçalho/rodapé) ---------- */
+
+body.sv-lp-body {
+	margin: 0;
+	padding: 0;
+	background: #fff;
+}
+
+/* Numa página de landing o topo é o fundo escuro do herói: se sobrar
+   qualquer fração de pixel acima do body (atalho, zoom, barra do navegador),
+   ela aparece escura em vez de branca. */
+html:has(body.sv-lp-body) {
+	background: #0d1b2b;
+}
+
+body.sv-lp-body .sv-lp-main {
+	display: block;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	float: none;
+}
+
+body.sv-lp-body .sv-lp-main > p,
+body.sv-lp-body .sv-lp-main > h1,
+body.sv-lp-body .sv-lp-main > h2 {
+	margin: 0;
+}
+
+/* Sem espaço fantasma antes da primeira seção (o template não gera texto solto). */
+body.sv-lp-body {
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+/* O skip-link do tema fica fora do fluxo quando presente. */
+body.sv-lp-body .skip-link {
+	position: absolute;
+}
+
+/* ---------- topo ---------- */
+
+.sv-lp__hero {
+	position: relative;
+	overflow: hidden;
+	padding: 56px 0 60px;
+	background:
+		radial-gradient(90% 120% at 100% 0%, #1d3b5c 0%, transparent 55%),
+		linear-gradient(140deg, #0d1b2b 0%, #10243a 60%, #16324f 100%);
+	color: #fff;
+}
+
+.sv-lp__hero::after {
+	content: "";
+	position: absolute;
+	right: -140px;
+	bottom: -200px;
+	width: 460px;
+	height: 460px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(23, 107, 224, .34) 0%, transparent 70%);
+	pointer-events: none;
+}
+
+.sv-lp__hero-grid {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 452px;
+	gap: 56px;
+	align-items: center;
+}
+
+.sv-lp__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+	padding: 5px 13px;
+	border: 1px solid rgba(255, 255, 255, .2);
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .02em;
+	color: #bcd6f2;
+	background: rgba(255, 255, 255, .06);
+}
+
+.sv-lp__hero h1 {
+	margin: 0 0 16px;
+	font-size: clamp(30px, 3.4vw, 46px);
+	line-height: 1.1;
+	font-weight: 650;
+	letter-spacing: -.015em;
+	color: #fff;
+	max-width: 20ch;
+}
+
+.sv-lp__hero h1 em {
+	font-style: normal;
+	color: #6fb4ff;
+}
+
+.sv-lp__lead {
+	margin: 0 0 22px;
+	max-width: 54ch;
+	font-size: 16.5px;
+	line-height: 1.6;
+	color: #c3d4e5;
+}
+
+/* Lista curta de entregas no topo: preenche a coluna e antecipa a proposta */
+.sv-lp__hooks {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 26px;
+	padding: 0;
+	list-style: none;
+}
+
+.sv-lp__hooks li {
+	position: relative;
+	margin: 0;
+	padding-left: 26px;
+	font-size: 14.5px;
+	line-height: 1.5;
+	color: #dbe7f3;
+}
+
+.sv-lp__hooks li::before {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 7px;
+	width: 12px;
+	height: 7px;
+	border-left: 2px solid #3ddc84;
+	border-bottom: 2px solid #3ddc84;
+	transform: rotate(-45deg);
+}
+
+.sv-lp__stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0;
+	margin: 0;
+	padding: 18px 0 0;
+	border-top: 1px solid rgba(255, 255, 255, .14);
+	list-style: none;
+}
+
+.sv-lp__stats li {
+	margin: 0;
+	padding: 0 26px 0 0;
+}
+
+.sv-lp__stats li + li {
+	padding-left: 26px;
+	border-left: 1px solid rgba(255, 255, 255, .14);
+}
+
+.sv-lp__stats strong {
+	display: block;
+	font-size: 22px;
+	line-height: 1.2;
+	font-weight: 650;
+	color: #fff;
+}
+
+.sv-lp__stats span {
+	font-size: 12px;
+	color: #9fb6cc;
+}
+
+.sv-lp__form-col {
+	position: relative;
+	z-index: 1;
+}
+
+/* ---------- dores ---------- */
+
+.sv-lp__pains {
+	padding: 60px 0;
+	background: #fff;
+}
+
+.sv-lp__h2 {
+	margin: 0 0 10px;
+	font-size: clamp(23px, 2.6vw, 32px);
+	line-height: 1.2;
+	font-weight: 650;
+	color: var(--lp-navy);
+	letter-spacing: -.012em;
+	max-width: 24ch;
+}
+
+.sv-lp__sub {
+	margin: 0 0 30px;
+	max-width: 62ch;
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--lp-muted);
+}
+
+.sv-lp__list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 36px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sv-lp__list li {
+	position: relative;
+	padding: 2px 0 2px 32px;
+	font-size: 15px;
+	line-height: 1.5;
+	color: #26333f;
+}
+
+.sv-lp__list li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 6px;
+	width: 17px;
+	height: 17px;
+	border-radius: 50%;
+	background: #fdecea;
+	border: 1px solid #f3c8c3;
+}
+
+.sv-lp__list li::after {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 13px;
+	width: 9px;
+	height: 2px;
+	background: #c0392b;
+}
+
+/* ---------- entrega ---------- */
+
+.sv-lp__deliver {
+	padding: 60px 0;
+	background: var(--lp-soft);
+	border-top: 1px solid var(--lp-line);
+	border-bottom: 1px solid var(--lp-line);
+}
+
+.sv-lp__cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sv-lp__card {
+	padding: 20px 20px 22px;
+	border: 1px solid var(--lp-line);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(13, 27, 43, .04);
+}
+
+.sv-lp__card h3 {
+	margin: 0 0 6px;
+	font-size: 16px;
+	font-weight: 650;
+	color: var(--lp-navy);
+}
+
+.sv-lp__card p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--lp-muted);
+}
+
+.sv-lp__card-icon {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	margin-bottom: 12px;
+	border-radius: 10px;
+	background: #e8f0fd;
+	color: var(--lp-blue);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* ---------- como funciona ---------- */
+
+.sv-lp__steps {
+	padding: 60px 0;
+	background: #fff;
+}
+
+.sv-lp__steps ol {
+	counter-reset: lp-step;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 28px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sv-lp__steps li {
+	position: relative;
+	padding-top: 44px;
+	margin: 0;
+	font-size: 14.5px;
+	line-height: 1.55;
+	color: var(--lp-muted);
+}
+
+.sv-lp__steps li::before {
+	counter-increment: lp-step;
+	content: counter(lp-step);
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--lp-navy);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.sv-lp__steps strong {
+	display: block;
+	margin-bottom: 3px;
+	font-size: 15.5px;
+	color: var(--lp-navy);
+}
+
+/* ---------- prova ---------- */
+
+.sv-lp__proof {
+	padding: 56px 0;
+	background: var(--lp-navy);
+	color: #fff;
+}
+
+.sv-lp__proof .sv-lp__h2,
+.sv-lp__proof .sv-lp__sub {
+	color: #fff;
+}
+
+.sv-lp__proof .sv-lp__sub {
+	color: #9fb6cc;
+	margin-bottom: 26px;
+}
+
+.sv-lp__quotes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+	margin: 0;
+}
+
+.sv-lp__quote {
+	margin: 0;
+	padding: 22px 24px;
+	border: 1px solid rgba(255, 255, 255, .16);
+	border-radius: 14px;
+	background: rgba(255, 255, 255, .05);
+}
+
+.sv-lp__quote p {
+	margin: 0 0 10px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: #dce8f4;
+}
+
+.sv-lp__quote cite {
+	display: block;
+	font-style: normal;
+	font-size: 13px;
+	font-weight: 600;
+	color: #8fb4d8;
+}
+
+/* ---------- FAQ ---------- */
+
+.sv-lp__faq {
+	padding: 60px 0 68px;
+	background: #fff;
+}
+
+.sv-lp__faq details {
+	padding: 14px 0;
+	border-bottom: 1px solid var(--lp-line);
+	max-width: 860px;
+}
+
+.sv-lp__faq summary {
+	cursor: pointer;
+	list-style: none;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 15.5px;
+	font-weight: 600;
+	color: var(--lp-navy);
+}
+
+.sv-lp__faq summary::-webkit-details-marker {
+	display: none;
+}
+
+.sv-lp__faq summary::before {
+	content: "+";
+	flex: 0 0 auto;
+	width: 18px;
+	font-weight: 700;
+	color: var(--lp-blue);
+}
+
+.sv-lp__faq details[open] summary::before {
+	content: "–";
+}
+
+.sv-lp__faq details p {
+	margin: 8px 0 0 28px;
+	font-size: 14.5px;
+	line-height: 1.6;
+	color: var(--lp-muted);
+}
+
+/* ---------- CTA final ---------- */
+
+.sv-lp__final {
+	padding: 60px 0 72px;
+	background: var(--lp-soft);
+	border-top: 1px solid var(--lp-line);
+}
+
+.sv-lp__final-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 452px;
+	gap: 56px;
+	align-items: center;
+}
+
+.sv-lp__final ul {
+	margin: 20px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sv-lp__final li {
+	position: relative;
+	padding: 4px 0 4px 28px;
+	font-size: 15px;
+	line-height: 1.5;
+	color: #26333f;
+}
+
+.sv-lp__final li::before {
+	content: "✓";
+	position: absolute;
+	left: 0;
+	top: 3px;
+	display: grid;
+	place-items: center;
+	width: 19px;
+	height: 19px;
+	border-radius: 50%;
+	background: #e7f6ee;
+	color: var(--lp-green);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.sv-lp__addr {
+	margin: 22px 0 0;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--lp-muted);
+}
+
+/* ---------- responsivo ---------- */
+
+@media (max-width: 1080px) {
+	.sv-lp__hero-grid,
+	.sv-lp__final-grid {
+		grid-template-columns: minmax(0, 1fr) 400px;
+		gap: 36px;
+	}
+}
+
+@media (max-width: 940px) {
+	.sv-lp__hero-grid,
+	.sv-lp__final-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 30px;
+	}
+
+	.sv-lp__hero h1 {
+		max-width: none;
+	}
+
+	.sv-lp__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 780px) {
+	.sv-lp {
+		--lp-pad: 20px;
+	}
+
+	.sv-lp__list,
+	.sv-lp__cards,
+	.sv-lp__steps ol,
+	.sv-lp__quotes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.sv-lp__hero {
+		padding: 40px 0 44px;
+	}
+
+	.sv-lp__pains,
+	.sv-lp__deliver,
+	.sv-lp__steps,
+	.sv-lp__faq,
+	.sv-lp__final {
+		padding: 44px 0;
+	}
+
+	.sv-lp__stats li,
+	.sv-lp__stats li + li {
+		padding: 0 18px 12px 0;
+		border-left: 0;
+	}
+}

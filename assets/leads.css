@@ -1,0 +1,260 @@
+/* Formulário de leads da Savitri
+   Escopado em .sv-lead para não herdar estilos do tema ou do Elementor. */
+
+.sv-lead {
+	--svl-navy: #0d1b2b;
+	--svl-blue: #176be0;
+	--svl-blue-dark: #1256b8;
+	--svl-ink: #0d141a;
+	--svl-muted: #5b6b7c;
+	--svl-line: #dbe3ec;
+	--svl-radius: 14px;
+
+	max-width: 640px;
+	padding: 24px 26px;
+	border: 1px solid var(--svl-line);
+	border-radius: var(--svl-radius);
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(13, 27, 43, .05), 0 12px 32px rgba(13, 27, 43, .1);
+	font-family: var(--sv-font, "Outfit", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	color: var(--svl-ink);
+	box-sizing: border-box;
+}
+
+.sv-lead *,
+.sv-lead *::before,
+.sv-lead *::after {
+	box-sizing: border-box;
+}
+
+.sv-lead__head {
+	margin-bottom: 16px;
+}
+
+.sv-lead__title {
+	margin: 0 0 5px;
+	font-size: 20px;
+	line-height: 1.25;
+	font-weight: 600;
+	color: var(--svl-navy);
+}
+
+.sv-lead__sub {
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.45;
+	color: var(--svl-muted);
+}
+
+.sv-lead__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 11px 12px;
+	margin: 0;
+}
+
+.sv-lead__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 calc(50% - 6px);
+	min-width: 190px;
+	margin: 0;
+}
+
+.sv-lead__field--full {
+	flex: 1 1 100%;
+}
+
+.sv-lead__field label {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .01em;
+	color: var(--svl-navy);
+}
+
+.sv-lead__req {
+	color: #c0392b;
+}
+
+.sv-lead__field input,
+.sv-lead__field select,
+.sv-lead__field textarea {
+	width: 100%;
+	min-height: 42px;
+	padding: 9px 12px;
+	border: 1px solid var(--svl-line);
+	border-radius: 9px;
+	background: #fbfcfe;
+	color: var(--svl-ink);
+	font-family: inherit;
+	font-size: 14.5px;
+	line-height: 1.4;
+	transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.sv-lead__field textarea {
+	min-height: 78px;
+	resize: vertical;
+}
+
+.sv-lead__field select {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%235b6b7c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	padding-right: 34px;
+}
+
+.sv-lead__field input:focus,
+.sv-lead__field select:focus,
+.sv-lead__field textarea:focus {
+	outline: none;
+	border-color: var(--svl-blue);
+	background: #fff;
+	box-shadow: 0 0 0 3px rgba(23, 107, 224, .16);
+}
+
+.sv-lead__field input:user-invalid,
+.sv-lead__field select:user-invalid {
+	border-color: #c0392b;
+	box-shadow: 0 0 0 3px rgba(192, 57, 43, .12);
+}
+
+.sv-lead__help {
+	font-size: 11.5px;
+	line-height: 1.35;
+	color: var(--svl-muted);
+}
+
+/* Honeypot: fora da tela, sem display:none (robôs ignoram escondido assim). */
+.sv-lead__hp {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	margin: 0;
+}
+
+.sv-lead__actions {
+	flex: 1 1 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 2px;
+}
+
+.sv-lead__submit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 46px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: 9px;
+	background: var(--svl-blue);
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition: background .15s ease, transform .05s ease;
+}
+
+.sv-lead__submit:hover,
+.sv-lead__submit:focus {
+	background: var(--svl-blue-dark);
+	color: #fff;
+}
+
+.sv-lead__submit:active {
+	transform: translateY(1px);
+}
+
+.sv-lead__submit:disabled {
+	opacity: .65;
+	cursor: progress;
+}
+
+.sv-lead__privacy {
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--svl-muted);
+}
+
+/* Mensagens */
+.sv-lead__msg {
+	display: block;
+	margin-bottom: 14px;
+	padding: 12px 14px;
+	border-radius: 11px;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+.sv-lead__msg strong {
+	display: block;
+	margin-bottom: 2px;
+}
+
+.sv-lead__msg--ok {
+	background: #e7f6ee;
+	border: 1px solid #c7e8d5;
+	color: #11603a;
+}
+
+.sv-lead__msg--erro {
+	background: #fdecea;
+	border: 1px solid #f6cfcb;
+	color: #8c1d17;
+}
+
+/* Reforço de especificidade: o tema e o Elementor estilizam button/a/input de
+   forma genérica e chegavam a vencer as regras acima. */
+.sv-lp .sv-lead .sv-lead__submit,
+.sv-lead .sv-lead__form .sv-lead__submit,
+.sv-lead .sv-lead__submit {
+	background: var(--svl-blue, #176be0);
+	background-color: var(--svl-blue, #176be0);
+	background-image: none;
+	color: #fff;
+	border: 0;
+	border-radius: 9px;
+	text-transform: none;
+	letter-spacing: normal;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+.sv-lp .sv-lead .sv-lead__submit:hover,
+.sv-lp .sv-lead .sv-lead__submit:focus,
+.sv-lead .sv-lead__submit:hover,
+.sv-lead .sv-lead__submit:focus {
+	background: var(--svl-blue-dark, #1256b8);
+	background-color: var(--svl-blue-dark, #1256b8);
+	color: #fff;
+}
+
+.sv-lp .sv-lead .sv-lead__field input,
+.sv-lp .sv-lead .sv-lead__field select,
+.sv-lp .sv-lead .sv-lead__field textarea {
+	background-color: #fbfcfe;
+	border: 1px solid var(--svl-line, #dbe3ec);
+	border-radius: 9px;
+	color: var(--svl-ink, #0d141a);
+	font-family: inherit;
+	box-shadow: none;
+}
+
+@media (max-width: 620px) {
+	.sv-lead {
+		padding: 20px 18px;
+	}
+
+	.sv-lead__field {
+		flex: 1 1 100%;
+	}
+}
