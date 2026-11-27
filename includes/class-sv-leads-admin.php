@@ -57,11 +57,30 @@ function sv_leads_register_parent() {
 		'read',
 		$slug,
 		'sv_leads_render_parent',
-		'dashicons-superhero',
+		sv_leads_menu_icon(),
 		58
 	);
 
 	$GLOBALS['sv_savitri_parent'] = true;
+}
+
+/**
+ * Ícone do menu pai: a logo da Savitri.
+ *
+ * Devolve o endereço do SVG. O desenho e a cor ficam por conta de
+ * sv_leads_menu_icon_css(), que aplica o SVG como máscara pintada com a cor
+ * do item — assim a logo acompanha o tema claro e o escuro do painel.
+ *
+ * @return string URL do SVG (PNG se o SVG não existir).
+ */
+function sv_leads_menu_icon() {
+	$svg = SV_LEADS_DIR . 'assets/img/savitri.svg';
+
+	if ( is_readable( $svg ) ) {
+		return SV_LEADS_URL . 'assets/img/savitri.svg';
+	}
+
+	return SV_LEADS_URL . 'assets/img/savitri.png';
 }
 
 /**
@@ -196,6 +215,35 @@ function sv_leads_order_parent_menu() {
 	);
 }
 add_action( 'admin_menu', 'sv_leads_order_parent_menu', 9999 );
+
+/**
+ * Desenha a logo no lugar do ícone do menu pai.
+ *
+ * O WordPress aceita imagem no menu, mas não controla a cor: um SVG preto
+ * desaparece no painel escuro e um PNG cinza fica apagado. Aqui o SVG entra
+ * como MÁSCARA pintada com currentColor — a logo acompanha a cor do item
+ * (normal, hover e aberto), nos dois temas do painel.
+ *
+ * @return void
+ */
+function sv_leads_menu_icon_css() {
+	$url = esc_url( sv_leads_menu_icon() );
+	$sel = '#adminmenu #toplevel_page_savitri .wp-menu-image';
+
+	printf(
+		'<style id="sv-savitri-menu-icon">%1$s{background-image:none;background-color:currentColor;'
+		. '-webkit-mask:url("%2$s") no-repeat center/18px 18px;mask:url("%2$s") no-repeat center/18px 18px;}'
+		. '%1$s img{display:none;}'
+		. '#adminmenu #toplevel_page_savitri.current .wp-menu-image,'
+		. '#adminmenu #toplevel_page_savitri.wp-has-current-submenu .wp-menu-image,'
+		. '#adminmenu #toplevel_page_savitri:hover .wp-menu-image{background-color:#72aee6;}'
+		. '@media screen and (max-width:782px){%1$s{-webkit-mask-size:28px 28px;mask-size:28px 28px;}}'
+		. '</style>' . "\n",
+		$sel,
+		$url
+	);
+}
+add_action( 'admin_head', 'sv_leads_menu_icon_css' );
 
 /**
  * Registra a option do e-mail.
