@@ -141,9 +141,13 @@ function sv_leads_order_parent_menu() {
 		return;
 	}
 
-	// O item que aponta para o próprio pai não deve aparecer na lista.
+	// Sai da lista o item que aponta para o próprio pai e a tela de
+	// configurações do Leads: o menu deve ter só Leads, Access e Bridge. A
+	// página continua registrada e abre pelo link dentro da tela de leads.
+	$escondidos = array( $parent, 'sv-leads-settings' );
+
 	foreach ( $submenu[ $parent ] as $pos => $item ) {
-		if ( isset( $item[2] ) && $parent === (string) $item[2] ) {
+		if ( isset( $item[2] ) && in_array( (string) $item[2], $escondidos, true ) ) {
 			unset( $submenu[ $parent ][ $pos ] );
 		}
 	}
@@ -462,6 +466,11 @@ function sv_leads_render_list() {
 					<span class="sv-hero__btn-icon" aria-hidden="true">&#8595;</span>
 					<?php esc_html_e( 'Exportar CSV', 'savitri-leads' ); ?>
 				</a>
+				<?php if ( current_user_can( 'manage_options' ) ) : ?>
+					<a class="sv-hero__btn sv-hero__btn--ghost" href="<?php echo esc_url( add_query_arg( array( 'page' => 'sv-leads-settings' ), admin_url( 'admin.php' ) ) ); ?>">
+						<?php esc_html_e( 'Configurações', 'savitri-leads' ); ?>
+					</a>
+				<?php endif; ?>
 			</div>
 		</header>
 
