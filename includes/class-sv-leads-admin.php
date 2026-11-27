@@ -11,40 +11,187 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * O menu pai "Savitri", compartilhado pelos plugins próprios.
+ *
+ * Leads, Access e Bridge vivem sob um menu só. Cada plugin registra o pai
+ * apenas se ele ainda não existir: o primeiro a carregar cria, os outros
+ * acrescentam os próprios itens.
+ *
+ * @return string Slug do menu pai.
+ */
+function sv_leads_parent_slug() {
+	return 'savitri';
+}
+
+/**
+ * Registra o pai se nenhum dos plugins ainda o criou.
+ *
+ * @return void
+ */
+function sv_leads_register_parent() {
+	$slug = sv_leads_parent_slug();
+
+	if ( ! empty( $GLOBALS['sv_savitri_parent'] ) ) {
+		return;
+	}
+
+	// Outro plugin pode ter registrado antes sem deixar a marca.
+	global $menu;
+
+	if ( is_array( $menu ) ) {
+		foreach ( $menu as $item ) {
+			if ( isset( $item[2] ) && $slug === (string) $item[2] ) {
+				$GLOBALS['sv_savitri_parent'] = true;
+
+				return;
+			}
+		}
+	}
+
+	// Quem abre "Savitri" vai para a primeira tela que pode ver.
+	// 'read' porque a tela é só um atalho: quem não alcança nenhum item do
+	// menu perde o pai na limpeza de sv_leads_order_parent_menu().
+	add_menu_page(
+		__( 'Savitri', 'savitri-leads' ),
+		__( 'Savitri', 'savitri-leads' ),
+		'read',
+		$slug,
+		'sv_leads_render_parent',
+		'dashicons-superhero',
+		58
+	);
+
+	$GLOBALS['sv_savitri_parent'] = true;
+}
+
+/**
+ * Destino do clique no menu pai.
+ *
+ * @return void
+ */
+function sv_leads_render_parent() {
+	// Cada plugin responde pelo que é seu; aqui a ordem é a do menu.
+	$targets = array(
+		'sv-leads'  => SV_LEADS_CAP,
+		'sv-access' => 'manage_options',
+		'sv-bridge' => 'manage_options',
+	);
+
+	foreach ( $targets as $page => $cap ) {
+		if ( current_user_can( $cap ) ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . rawurlencode( $page ) ) );
+			exit;
+		}
+	}
+
+	wp_die(
+		esc_html__( 'Você não tem acesso a nenhuma tela do Savitri.', 'savitri-leads' ),
+		'',
+		array( 'response' => 403 )
+	);
+}
+
+/**
  * Menu principal.
  *
  * @return void
  */
 function sv_leads_admin_menu() {
-	add_menu_page(
-		__( 'Leads', 'savitri-leads' ),
-		__( 'Leads', 'savitri-leads' ),
-		'manage_options',
-		'sv-leads',
-		'sv_leads_render_list',
-		'dashicons-list-view',
-		26
-	);
+	sv_leads_register_parent();
+
+	$parent = sv_leads_parent_slug();
 
 	add_submenu_page(
-		'sv-leads',
-		__( 'Todos os leads', 'savitri-leads' ),
-		__( 'Todos os leads', 'savitri-leads' ),
-		'manage_options',
+		$parent,
+		__( 'Leads', 'savitri-leads' ),
+		__( 'Leads', 'savitri-leads' ),
+		SV_LEADS_CAP,
 		'sv-leads',
 		'sv_leads_render_list'
 	);
 
+	// Salva por options.php, que exige administração: a tela de configurações
+	// continua restrita ao administrador, mesmo com o menu liberado a outros.
 	add_submenu_page(
-		'sv-leads',
-		__( 'Configurações', 'savitri-leads' ),
-		__( 'Configurações', 'savitri-leads' ),
+		$parent,
+		__( 'Leads — configurações', 'savitri-leads' ),
+		__( 'Leads — configurações', 'savitri-leads' ),
 		'manage_options',
 		'sv-leads-settings',
 		'sv_leads_render_settings'
 	);
 }
 add_action( 'admin_menu', 'sv_leads_admin_menu' );
+
+/**
+ * Ordem dos itens do menu pai e limpeza do item duplicado.
+ *
+ * O WordPress cria, ao registrar o pai, um item de submenu com o mesmo slug
+ * dele. Trocamos esse item pelo primeiro item de verdade e fixamos a ordem
+ * Leads → Access → Bridge, independente de qual plugin carregou antes.
+ *
+ * @return void
+ */
+function sv_leads_order_parent_menu() {
+	global $submenu;
+
+	$parent = sv_leads_parent_slug();
+
+	if ( empty( $submenu[ $parent ] ) || ! is_array( $submenu[ $parent ] ) ) {
+		return;
+	}
+
+	// O item que aponta para o próprio pai não deve aparecer na lista.
+	foreach ( $submenu[ $parent ] as $pos => $item ) {
+		if ( isset( $item[2] ) && $parent === (string) $item[2] ) {
+			unset( $submenu[ $parent ][ $pos ] );
+		}
+	}
+
+	// Quem não alcança nenhum item do menu perde o pai: um "Savitri" vazio
+	// seria só um beco sem saída.
+	$reachable = array();
+
+	foreach ( $submenu[ $parent ] as $item ) {
+		$cap = isset( $item[1] ) ? (string) $item[1] : '';
+
+		if ( '' === $cap || current_user_can( $cap ) ) {
+			$reachable[] = $item;
+		}
+	}
+
+	if ( ! $reachable ) {
+		global $menu;
+
+		if ( is_array( $menu ) ) {
+			foreach ( $menu as $pos => $item ) {
+				if ( isset( $item[2] ) && $parent === (string) $item[2] ) {
+					unset( $menu[ $pos ] );
+				}
+			}
+		}
+
+		return;
+	}
+
+	$submenu[ $parent ] = $reachable;
+
+	$order = array( 'sv-leads', 'sv-access', 'sv-bridge' );
+
+	usort(
+		$submenu[ $parent ],
+		static function ( $a, $b ) use ( $order ) {
+			$ia = array_search( (string) ( $a[2] ?? '' ), $order, true );
+			$ib = array_search( (string) ( $b[2] ?? '' ), $order, true );
+
+			$ia = false === $ia ? 99 : $ia;
+			$ib = false === $ib ? 99 : $ib;
+
+			return $ia === $ib ? 0 : ( $ia < $ib ? -1 : 1 );
+		}
+	);
+}
+add_action( 'admin_menu', 'sv_leads_order_parent_menu', 9999 );
 
 /**
  * Registra a option do e-mail.
@@ -80,7 +227,7 @@ function sv_leads_url( $args = array() ) {
  * @return void
  */
 function sv_leads_admin_actions() {
-	if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+	if ( ! is_admin() || ! current_user_can( SV_LEADS_CAP ) ) {
 		return;
 	}
 
@@ -129,7 +276,7 @@ add_action( 'admin_init', 'sv_leads_admin_actions' );
  * @return void
  */
 function sv_leads_save_notes() {
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( SV_LEADS_CAP ) ) {
 		wp_die( esc_html__( 'Sem permissão.', 'savitri-leads' ), 403 );
 	}
 
@@ -230,7 +377,13 @@ function sv_leads_export_csv() {
  * @return void
  */
 function sv_leads_admin_assets( $hook ) {
-	$pages = array( 'toplevel_page_sv-leads', 'leads_page_sv-leads-settings' );
+	// Com o menu pai "Savitri" o hook deixa de começar por toplevel_page_.
+	$pages = array(
+		'toplevel_page_sv-leads',
+		'savitri_page_sv-leads',
+		'leads_page_sv-leads-settings',
+		'savitri_page_sv-leads-settings',
+	);
 
 	if ( ! in_array( $hook, $pages, true ) ) {
 		return;
@@ -251,7 +404,7 @@ add_action( 'admin_enqueue_scripts', 'sv_leads_admin_assets' );
  * @return void
  */
 function sv_leads_render_list() {
-	if ( ! current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( SV_LEADS_CAP ) ) {
 		return;
 	}
 

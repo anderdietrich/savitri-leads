@@ -111,6 +111,7 @@ function wp_unslash( $v ) {
 	return is_string( $v ) ? stripslashes( $v ) : $v;
 }
 function absint( $v ) { return abs( (int) $v ); }
+define( 'SV_LEADS_CAP', 'sv_leads_access' );
 function add_action() {}
 function add_shortcode() {}
 function shortcode_atts( $pairs, $atts, $tag = '' ) { return array_merge( (array) $pairs, (array) $atts ); }
@@ -126,6 +127,7 @@ function wp_verify_nonce( $n, $a ) { return true; }
 function wp_create_nonce( $a ) { return 'nonce'; }
 function check_admin_referer( $a ) { return true; }
 function current_user_can( $c ) { return true; }
+function get_role( $r ) { return null; }
 function is_admin() { return false; }
 function wp_die( $m, $code = 0 ) { throw new RuntimeException( (string) $m ); }
 class Redirect_Exception extends Exception {}
