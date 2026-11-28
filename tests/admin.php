@@ -195,6 +195,38 @@ ok( false !== strpos( $html, 'sv-log' ), 'log em bloco mono espaçado' );
 ok( false !== strpos( $html, 'sv-field' ), 'campo de e-mail estilizado' );
 ok( false !== strpos( $html, 'type="email"' ), 'e-mail com tipo correto' );
 
+
+group( 'Menu único: configurações continuam registradas' );
+
+// O WordPress só deixa abrir uma página de plugin se o slug estiver no
+// $submenu. Remover a tela de configurações para "escondê-la do menu" fazia
+// um administrador receber "Sem permissão para acessar esta página." na URL.
+// Ela precisa ficar registrada e escondida só por CSS.
+$GLOBALS['menu']    = array( 58 => array( 'Savitri', 'read', 'savitri' ) );
+$GLOBALS['submenu'] = array(
+	'savitri' => array(
+		array( 'Savitri', 'read', 'savitri' ),
+		array( 'Leads', 'sv_leads_access', 'sv-leads' ),
+		array( 'Leads — configurações', 'manage_options', 'sv-leads-settings' ),
+		array( 'Access', 'manage_options', 'sv-access' ),
+	),
+);
+
+$GLOBALS['__caps'] = array( 'read' => true, 'manage_options' => true, 'sv_leads_access' => true );
+sv_leads_order_parent_menu();
+
+$slugs = array_map( static function ( $i ) { return (string) $i[2]; }, $GLOBALS['submenu']['savitri'] );
+
+ok( in_array( 'sv-leads-settings', $slugs, true ), 'configurações seguem no $submenu (a URL abre para o admin)' );
+ok( ! in_array( 'savitri', $slugs, true ), 'o item duplicado do pai sai da lista' );
+eq( array( 'sv-leads', 'sv-access', 'sv-leads-settings' ), array_values( $slugs ), 'ordem Leads -> Access' );
+
+// E o CSS que a tira da vista é emitido.
+ob_start();
+sv_leads_menu_icon_css();
+$css = ob_get_clean();
+ok( false !== strpos( $css, 'page=sv-leads-settings' ), 'CSS esconde a configuração do menu' );
+
 group( 'Escapes na marcação' );
 
 queue_screen( array() );

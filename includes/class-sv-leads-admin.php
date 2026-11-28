@@ -160,10 +160,16 @@ function sv_leads_order_parent_menu() {
 		return;
 	}
 
-	// Sai da lista o item que aponta para o próprio pai e a tela de
-	// configurações do Leads: o menu deve ter só Leads, Access e Bridge. A
-	// página continua registrada e abre pelo link dentro da tela de leads.
-	$escondidos = array( $parent, 'sv-leads-settings' );
+	// Sai da lista o item que aponta para o próprio pai: o menu deve ter só
+	// Leads, Access e Bridge.
+	//
+	// A tela de configurações NÃO é removida daqui. O WordPress decide se
+	// deixa alguém abrir uma página de plugin procurando o slug no $submenu:
+	// fora dele, um administrador com a URL na mão recebe "Sem permissão para
+	// acessar esta página." Removê-la daqui escondia o menu e também a porta
+	// de entrada. Ela continua fora do que se vê porque o CSS do ícone a
+	// esconde na marcação — some do menu, mas a URL abre.
+	$escondidos = array( $parent );
 
 	foreach ( $submenu[ $parent ] as $pos => $item ) {
 		if ( isset( $item[2] ) && in_array( (string) $item[2], $escondidos, true ) ) {
@@ -238,6 +244,10 @@ function sv_leads_menu_icon_css() {
 		. '#adminmenu #toplevel_page_savitri.wp-has-current-submenu .wp-menu-image,'
 		. '#adminmenu #toplevel_page_savitri:hover .wp-menu-image{background-color:#72aee6;}'
 		. '@media screen and (max-width:782px){%1$s{-webkit-mask-size:28px 28px;mask-size:28px 28px;}}'
+		// A tela de configurações fica fora do menu, mas registrada: é o
+		// registro que autoriza a URL a abrir. O CSS só a tira da vista.
+		. '#adminmenu a[href*="page=sv-leads-settings"]{display:none!important;}'
+		. '#adminmenu li:has(> a[href*="page=sv-leads-settings"]){display:none!important;}'
 		. '</style>' . "\n",
 		$sel,
 		$url
