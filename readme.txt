@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.3.3
+Stable tag: 2.3.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,10 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.3.4 =
+* Avisos do painel no mesmo desenho do Bridge: os recados de outros plugins (cache, atualizações) sobem para o topo da tela, com X para fechar.
+* Pílula de versão no cabeçalho: "Atualizado" / "Atualização pendente" / "Sem verificação" e o botão de verificar agora.
 
 = 2.3.3 =
 * Atualização automática pelo GitHub: o painel passa a avisar quando sai versão nova, com o changelog e o botão de atualizar.

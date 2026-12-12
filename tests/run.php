@@ -1,4 +1,22 @@
 <?php
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		private $c; private $m;
+		public function __construct( $c = '', $m = '' ) { $this->c = $c; $this->m = $m; }
+		public function get_error_code() { return $this->c; }
+		public function get_error_message() { return $this->m; }
+	}
+}
+
+
+/* --- stubs exigidos pelo updater/avisos (nenhuma chamada de rede nos testes) --- */
+function wp_remote_get( $url, $args = array() ) {
+	return array( 'code' => 404, 'body' => '{}' );
+}
+function wp_remote_retrieve_body( $r ) { return (string) ( $r['body'] ?? '' ); }
+function wp_enqueue_script( $a = '', $b = '', $c = array(), $d = '', $e = false ) { return true; }
+function get_current_screen() { return null; }
+
 /**
  * Testes do Savitri Leads, sem WordPress: stubs mínimos + banco falso.
  *
@@ -185,7 +203,7 @@ function apply_filters( $tag, $value ) { return $value; }
 function get_stylesheet_directory_uri() { return ''; }
 function wp_nonce_field( $a = '', $b = '' ) { echo '<input type="hidden" name="' . $b . '" value="nonce">'; }
 function wp_remote_post() { return array(); }
-function is_wp_error( $t ) { return false; }
+function is_wp_error( $t ) { return $t instanceof WP_Error; }
 function wp_remote_retrieve_response_code( $r ) { return 200; }
 function add_settings_error() {}
 function settings_fields( $g ) { echo ''; }

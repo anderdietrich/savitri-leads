@@ -457,6 +457,14 @@ function sv_leads_admin_assets( $hook ) {
 		array(),
 		SV_LEADS_VERSION
 	);
+
+	wp_enqueue_script(
+		'sv-leads-notices',
+		SV_LEADS_URL . 'assets/notices.js',
+		array(),
+		SV_LEADS_VERSION,
+		true
+	);
 }
 add_action( 'admin_enqueue_scripts', 'sv_leads_admin_assets' );
 
@@ -520,6 +528,7 @@ function sv_leads_render_list() {
 					);
 					?>
 				</span>
+				<?php sv_leads_render_version_pill(); ?>
 				<a class="sv-hero__btn" href="<?php echo esc_url( $export ); ?>">
 					<span class="sv-hero__btn-icon" aria-hidden="true">&#8595;</span>
 					<?php esc_html_e( 'Exportar CSV', 'savitri-leads' ); ?>
@@ -531,6 +540,9 @@ function sv_leads_render_list() {
 				<?php endif; ?>
 			</div>
 		</header>
+
+		<?php sv_leads_render_captured_notices(); ?>
+		<?php sv_leads_render_page_notices( isset( $_GET['sv_leads_notice'] ) ? sanitize_key( wp_unslash( $_GET['sv_leads_notice'] ) ) : '' ); ?>
 
 		<?php foreach ( sv_leads_admin_messages( $msg ) as $alert ) : ?>
 			<div class="sv-alert sv-alert--<?php echo esc_attr( $alert[0] ); ?>">
