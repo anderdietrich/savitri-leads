@@ -37,8 +37,8 @@ $id = SV_Leads_Store::insert(
 eq( 7, $id, 'insert devolve o ID' );
 $ins = $GLOBALS['wpdb']->inserts[0];
 eq( 'wp_sv_leads', $ins['table'], 'insere na tabela certa' );
-eq( 13, count( $ins['row'] ), '13 colunas no insert' );
-eq( 13, count( $ins['formats'] ), '13 formatos declarados (um por coluna)' );
+eq( 14, count( $ins['row'] ), '14 colunas no insert' );
+eq( 14, count( $ins['formats'] ), '14 formatos declarados (um por coluna)' );
 eq( 'novo', $ins['row']['status'], 'lead entra como novo' );
 eq( 'lp-topo', $ins['row']['source'], 'origem gravada' );
 

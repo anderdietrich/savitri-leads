@@ -18,7 +18,7 @@ class SV_Leads_Store {
 	/**
 	 * Versão do esquema; subir quando a tabela mudar.
 	 */
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/**
 	 * Nome da tabela (sem prefixo).
@@ -65,6 +65,7 @@ class SV_Leads_Store {
 			agent varchar(255) NOT NULL DEFAULT '',
 			status varchar(20) NOT NULL DEFAULT 'novo',
 			notes text NULL,
+			extra text NULL,
 			PRIMARY KEY  (id),
 			KEY created_at (created_at),
 			KEY email (email),
@@ -101,8 +102,15 @@ class SV_Leads_Store {
 	public static function insert( $lead ) {
 		global $wpdb;
 
+		$extra = '';
+
+		if ( ! empty( $lead['extra'] ) ) {
+			$extra = wp_json_encode( $lead['extra'] );
+		}
+
 		$row = array(
 			'created_at' => gmdate( 'Y-m-d H:i:s' ),
+			'extra'      => (string) $extra,
 			'name'       => (string) ( $lead['name'] ?? '' ),
 			'email'      => (string) ( $lead['email'] ?? '' ),
 			'phone'      => (string) ( $lead['phone'] ?? '' ),
@@ -118,7 +126,7 @@ class SV_Leads_Store {
 		);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$ok = $wpdb->insert( self::table(), $row, array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
+		$ok = $wpdb->insert( self::table(), $row, array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
 
 		return $ok ? (int) $wpdb->insert_id : false;
 	}

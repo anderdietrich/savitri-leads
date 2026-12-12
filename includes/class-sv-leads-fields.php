@@ -2,6 +2,11 @@
 /**
  * Campos do formulário: definição, sanitização e validação.
  *
+ * A definição vem de `sv_leads_get_form()` (tela "Formulário"); esta camada só
+ * a converte para o formato que o resto do plugin já consumia — chave, label,
+ * tipo, required, options — e acrescenta o que o construtor trouxe (máscara,
+ * tamanho, ajuda, exemplo).
+ *
  * @package savitri-leads
  */
 
@@ -13,73 +18,34 @@ defined( 'ABSPATH' ) || exit;
  * @return array<string,array<string,mixed>>
  */
 function sv_leads_fields() {
-	return array(
-		'name'       => array(
-			'label'    => __( 'Seu nome', 'savitri-leads' ),
-			'admin'    => __( 'Nome', 'savitri-leads' ),
-			'type'     => 'text',
-			'required' => true,
-			'max'      => 120,
-		),
-		'email'      => array(
-			'label'    => __( 'E-mail', 'savitri-leads' ),
-			'admin'    => __( 'E-mail', 'savitri-leads' ),
-			'type'     => 'email',
-			'required' => true,
-			'max'      => 180,
-		),
-		'phone'      => array(
-			'label'    => __( 'WhatsApp', 'savitri-leads' ),
-			'admin'    => __( 'WhatsApp', 'savitri-leads' ),
-			'type'     => 'tel',
-			'required' => true,
-			'help'     => __( 'Com DDD. Ex.: (41) 99999-9999', 'savitri-leads' ),
-			'max'      => 40,
-		),
-		'company'    => array(
-			'label'    => __( 'Empresa', 'savitri-leads' ),
-			'admin'    => __( 'Empresa', 'savitri-leads' ),
-			'type'     => 'text',
-			'required' => true,
-			'max'      => 160,
-		),
-		'size'       => array(
-			'label'    => __( 'Faturamento anual', 'savitri-leads' ),
-			'admin'    => __( 'Faturamento', 'savitri-leads' ),
-			'type'     => 'select',
-			'required' => true,
-			'options'  => array(
-				'ate-500k'   => __( 'Até R$ 500 mil', 'savitri-leads' ),
-				'500k-2m'    => __( 'R$ 500 mil a R$ 2 milhões', 'savitri-leads' ),
-				'2m-10m'     => __( 'R$ 2 a 10 milhões', 'savitri-leads' ),
-				'10m-50m'    => __( 'R$ 10 a 50 milhões', 'savitri-leads' ),
-				'acima-50m'  => __( 'Acima de R$ 50 milhões', 'savitri-leads' ),
-				'nao-informar' => __( 'Prefiro não informar', 'savitri-leads' ),
-			),
-		),
-		'interest'   => array(
-			'label'    => __( 'Indicador de interesse', 'savitri-leads' ),
-			'admin'    => __( 'Interesse', 'savitri-leads' ),
-			'type'     => 'select',
-			'required' => true,
-			'options'  => array(
-				'fluxo-caixa'   => __( 'Fluxo de caixa projetado', 'savitri-leads' ),
-				'centro-custo'  => __( 'Custo por centro de custo', 'savitri-leads' ),
-				'preco'         => __( 'Formação de preço', 'savitri-leads' ),
-				'dre'           => __( 'DRE gerencial', 'savitri-leads' ),
-				'kpis'          => __( 'Painel de indicadores (KPIs)', 'savitri-leads' ),
-				'outro'         => __( 'Outro / não sei ainda', 'savitri-leads' ),
-			),
-		),
-		'message'    => array(
-			'label'    => __( 'Conte brevemente seu cenário', 'savitri-leads' ),
-			'admin'    => __( 'Mensagem', 'savitri-leads' ),
-			'type'     => 'textarea',
-			'required' => false,
-			'help'     => __( 'Opcional. Ajuda a chegar no diagnóstico mais rápido.', 'savitri-leads' ),
-			'max'      => 2000,
-		),
-	);
+	$form   = sv_leads_get_form();
+	$fields = array();
+
+	foreach ( $form['campos'] as $c ) {
+		$opcoes = array();
+
+		foreach ( $c['opcoes'] as $ko => $o ) {
+			// Chave explícita (formulário padrão, com as chaves legadas) ou
+			// derivada do rótulo (campo criado no painel).
+			$opcoes[ is_string( $ko ) ? $ko : sv_leads_option_key( $o ) ] = $o;
+		}
+
+		$fields[ $c['chave'] ] = array(
+			'label'    => $c['rotulo'],
+			'admin'    => '' !== (string) $c['curto'] ? $c['curto'] : $c['rotulo'],
+			'type'     => $c['tipo'],
+			'required' => ! empty( $c['obrigado'] ),
+			'help'     => $c['ajuda'],
+			'ph'       => $c['exemplo'],
+			'mask'     => $c['mascara'],
+			'size'     => $c['tamanho'],
+			'meta'     => ! empty( $c['meta'] ),
+			'options'  => $opcoes,
+			'max'      => sv_leads_field_max( $c['chave'], $c['tipo'] ),
+		);
+	}
+
+	return $fields;
 }
 
 /**
@@ -104,18 +70,21 @@ function sv_leads_admin_label( $key ) {
 function sv_leads_option_label( $field, $value ) {
 	$fields = sv_leads_fields();
 
-	if ( ! isset( $fields[ $field ]['options'][ $value ] ) ) {
-		return (string) $value;
+	if ( isset( $fields[ $field ]['options'][ $value ] ) ) {
+		return (string) $fields[ $field ]['options'][ $value ];
 	}
 
-	return (string) $fields[ $field ]['options'][ $value ];
+	return sv_leads_option_label_from_form( $field, (string) $value );
 }
 
 /**
  * Limpa e valida os dados enviados.
  *
+ * Campos de múltipla escolha voltam como lista; o resto, texto. Os campos que
+ * não são coluna da tabela viajam em `extra` (JSON) na linha do lead.
+ *
  * @param array $raw Dados brutos ($_POST).
- * @return array{data:array<string,string>,errors:array<string,string>}
+ * @return array{data:array<string,mixed>,errors:array<string,string>}
  */
 function sv_leads_clean( $raw ) {
 	$fields = sv_leads_fields();
@@ -123,33 +92,81 @@ function sv_leads_clean( $raw ) {
 	$errors = array();
 
 	foreach ( $fields as $key => $field ) {
-		$value = isset( $raw[ $key ] ) ? $raw[ $key ] : '';
-		$value = is_array( $value ) ? '' : (string) $value;
+		$bruto = $raw[ $key ] ?? ( $raw[ 'sv_extra_' . $key ] ?? '' );
+
+		// Múltipla escolha: lista de opções.
+		if ( 'checkbox-group' === $field['type'] ) {
+			$lista = is_array( $bruto ) ? $bruto : array();
+			$vals  = array();
+
+			foreach ( $lista as $v ) {
+				$v = sanitize_text_field( (string) $v );
+
+				if ( isset( $field['options'][ $v ] ) ) {
+					$vals[] = $v;
+				}
+			}
+
+			$vals = array_values( array_unique( $vals ) );
+
+			if ( ! empty( $field['required'] ) && ! $vals ) {
+				/* translators: %s: nome do campo */
+				$errors[ $key ] = sprintf( __( 'Escolha %s.', 'savitri-leads' ), mb_strtolower( $field['label'] ) );
+			}
+
+			$data[ $key ] = implode( ',', $vals );
+			continue;
+		}
+
+		$value = is_array( $bruto ) ? '' : (string) $bruto;
+
+		if ( 'type=url' === $value ) {
+			$value = '';
+		}
+		$value = trim( $value );
 
 		// Limite sempre maior que o maxlength do HTML, para não truncar nada legítimo.
 		if ( ! empty( $field['max'] ) && mb_strlen( $value ) > (int) $field['max'] ) {
 			$value = mb_substr( $value, 0, (int) $field['max'] );
 		}
 
-		if ( 'email' === $field['type'] ) {
-			$value = sanitize_email( $value );
-		} elseif ( 'textarea' === $field['type'] ) {
-			$value = sanitize_textarea_field( $value );
-		} elseif ( 'select' === $field['type'] ) {
-			$value = sanitize_text_field( $value );
+		switch ( $field['type'] ) {
+			case 'email':
+				$value = sanitize_email( $value );
+				break;
+			case 'textarea':
+				$value = sanitize_textarea_field( $value );
+				break;
+			case 'url':
+				$value = esc_url_raw( $value );
+				break;
+			case 'select':
+			case 'radio':
+				$value = sanitize_text_field( $value );
 
-			if ( '' !== $value && ! isset( $field['options'][ $value ] ) ) {
-				$value = '';
-			}
-		} else {
-			$value = sanitize_text_field( $value );
+				if ( '' !== $value && ! isset( $field['options'][ $value ] ) ) {
+					$value = '';
+				}
+				break;
+			case 'checkbox':
+				$value = '' !== $value ? '1' : '';
+				break;
+			case 'number':
+				$value = '' === $value ? '' : preg_replace( '/[^0-9.,-]/', '', $value );
+				break;
+			default:
+				$value = sanitize_text_field( $value );
 		}
 
-		$value = trim( $value );
+		$value = trim( (string) $value );
 
 		if ( ! empty( $field['required'] ) && '' === $value ) {
-			/* translators: %s: nome do campo */
-			$errors[ $key ] = sprintf( __( 'Preencha %s.', 'savitri-leads' ), mb_strtolower( $field['label'] ) );
+			if ( 'checkbox' === $field['type'] ) {
+				$errors[ $key ] = __( 'Marque a caixa para continuar.', 'savitri-leads' );
+			} else {
+				/* translators: %s: nome do campo */
+				$errors[ $key ] = sprintf( __( 'Preencha %s.', 'savitri-leads' ), mb_strtolower( $field['label'] ) );
+			}
 		}
 
 		if ( 'email' === $field['type'] && '' !== $value && ! is_email( $value ) ) {
@@ -160,6 +177,10 @@ function sv_leads_clean( $raw ) {
 			$errors[ $key ] = __( 'Informe o WhatsApp com DDD.', 'savitri-leads' );
 		}
 
+		if ( 'tel' === $field['type'] && 'phone' !== $key && '' !== $value && strlen( preg_replace( '/\D/', '', $value ) ) < 8 ) {
+			$errors[ $key ] = __( 'Informe um telefone válido.', 'savitri-leads' );
+		}
+
 		$data[ $key ] = $value;
 	}
 
@@ -167,4 +188,30 @@ function sv_leads_clean( $raw ) {
 		'data'   => $data,
 		'errors' => $errors,
 	);
+}
+
+/**
+ * Separa o que vai para colunas da tabela e o que vai para `extra`.
+ *
+ * @param array $data Dados limpos.
+ * @return array{colunas:array,extra:array}
+ */
+function sv_leads_split_lead( $data ) {
+	$colunas_ok = array( 'name', 'email', 'phone', 'company', 'size', 'interest', 'message' );
+	$colunas    = array();
+	$extra      = array();
+	$labels     = sv_leads_fields();
+
+	foreach ( $data as $k => $v ) {
+		if ( in_array( $k, $colunas_ok, true ) ) {
+			$colunas[ $k ] = is_array( $v ) ? implode( ', ', $v ) : (string) $v;
+		} else {
+			$extra[ $k ] = array(
+				'rotulo' => $labels[ $k ]['label'] ?? $k,
+				'valor'  => (string) $v,
+			);
+		}
+	}
+
+	return array( 'colunas' => $colunas, 'extra' => $extra );
 }

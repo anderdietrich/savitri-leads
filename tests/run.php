@@ -1,4 +1,7 @@
 <?php
+function wp_rand( $a = 0, $b = 1000 ) { return random_int( (int) $a, (int) $b ); }
+function wp_generate_password( $len = 12, $extra = true, $special = true ) { return substr( md5( (string) mt_rand() ), 0, (int) $len ); }
+
 if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
 		private $c; private $m;
@@ -367,6 +370,7 @@ $valid = array(
 	'message'  => 'Quero entender meu caixa.',
 );
 
+require __DIR__ . '/formdef.php';
 require __DIR__ . '/fields.php';
 require __DIR__ . '/store.php';
 require __DIR__ . '/notify.php';

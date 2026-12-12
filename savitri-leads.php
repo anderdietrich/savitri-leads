@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Savitri Leads
  * Description:       Formulário de captação com planilha própria no WordPress: guarda cada envio em uma tabela, com busca, filtros, situação e exportação para CSV.
- * Version:           2.3.5
+ * Version:           2.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Anderson Dietrich
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SV_LEADS_VERSION', '2.3.5' );
+define( 'SV_LEADS_VERSION', '2.4.0' );
 
 /**
  * Capacidade que dá acesso à tela de leads.
@@ -27,12 +27,14 @@ define( 'SV_LEADS_FILE', __FILE__ );
 define( 'SV_LEADS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SV_LEADS_URL', plugin_dir_url( __FILE__ ) );
 
+require_once SV_LEADS_DIR . 'includes/class-sv-leads-formdef.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-store.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-fields.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-notify.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-handler.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-form.php';
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-admin.php';
+require_once SV_LEADS_DIR . 'includes/class-sv-leads-builder.php';
 
 // Atualização pelo GitHub (repositório público anderdietrich/savitri-leads).
 require_once SV_LEADS_DIR . 'includes/class-sv-leads-update.php';

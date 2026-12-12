@@ -59,6 +59,10 @@ e o HTML do formulário.
 
 == Changelog ==
 
+= 2.4.0 =
+* O formulário passou a ser editável: tela Savitri > Leads > Formulário, com campos, ordem, textos, máscaras (CPF, CNPJ, telefone, CEP, data, moeda), obrigatoriedade e prévia ao vivo no padrão do painel.
+* Campos criados além das colunas da planilha vão para a coluna "extra" da tabela e aparecem no detalhe do lead.
+
 = 2.3.4 =
 * Avisos do painel no mesmo desenho do Bridge: os recados de outros plugins (cache, atualizações) sobem para o topo da tela, com X para fechar.
 * Pílula de versão no cabeçalho: "Atualizado" / "Atualização pendente" / "Sem verificação" e o botão de verificar agora.

@@ -31,17 +31,147 @@ function sv_leads_current_url() {
 }
 
 /**
+ * Um campo do formulário.
+ *
+ * @param string $key   Chave.
+ * @param array  $field Definição.
+ * @return string HTML.
+ */
+function sv_leads_field_html( $key, $field ) {
+	$id       = 'sv-lead-' . $key;
+	$required = ! empty( $field['required'] );
+	$req_attr = $required ? ' required' : '';
+	$classes  = 'sv-lead__field';
+
+	if ( 'textarea' === $field['type'] || 'full' === ( $field['size'] ?? '' ) || 'cheio' === ( $field['size'] ?? '' ) ) {
+		$classes .= ' sv-lead__field--full';
+	}
+
+	$name     = $key;
+	$mask     = (string) ( $field['mask'] ?? '' );
+	$ph       = (string) ( $field['ph'] ?? '' );
+	$ph_attr  = '' !== $ph ? ' placeholder="' . esc_attr( $ph ) . '"' : '';
+	$mask_attr = '' !== $mask ? ' data-mask="' . esc_attr( $mask ) . '"' : '';
+
+	ob_start();
+	?>
+	<p class="<?php echo esc_attr( $classes ); ?>">
+		<?php if ( 'checkbox' !== $field['type'] ) : ?>
+			<label for="<?php echo esc_attr( $id ); ?>">
+				<?php echo esc_html( $field['label'] ); ?>
+				<?php if ( $required ) : ?>
+					<span class="sv-lead__req" aria-hidden="true">*</span>
+				<?php endif; ?>
+			</label>
+		<?php endif; ?>
+
+		<?php
+		switch ( $field['type'] ) {
+			case 'select':
+				?>
+				<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>"<?php echo $req_attr; // phpcs:ignore ?>>
+					<option value=""><?php esc_html_e( 'Selecione…', 'savitri-leads' ); ?></option>
+					<?php foreach ( $field['options'] as $valor => $rotulo ) : ?>
+						<option value="<?php echo esc_attr( $valor ); ?>"><?php echo esc_html( $rotulo ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php
+				break;
+
+			case 'radio':
+				?>
+				<span class="sv-lead__opcoes">
+					<?php foreach ( $field['options'] as $valor => $rotulo ) : ?>
+						<label class="sv-lead__opcao">
+							<input type="radio" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $valor ); ?>"<?php echo $required ? ' required' : ''; // phpcs:ignore ?>>
+							<?php echo esc_html( $rotulo ); ?>
+						</label>
+					<?php endforeach; ?>
+				</span>
+				<?php
+				break;
+
+			case 'checkbox-group':
+				?>
+				<span class="sv-lead__opcoes">
+					<?php foreach ( $field['options'] as $valor => $rotulo ) : ?>
+						<label class="sv-lead__opcao">
+							<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[]" value="<?php echo esc_attr( $valor ); ?>">
+							<?php echo esc_html( $rotulo ); ?>
+						</label>
+					<?php endforeach; ?>
+				</span>
+				<?php
+				break;
+
+			case 'checkbox':
+				?>
+				<label class="sv-lead__opcao sv-lead__opcao--aceite" for="<?php echo esc_attr( $id ); ?>">
+					<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1"<?php echo $req_attr; // phpcs:ignore ?>>
+					<span>
+						<?php echo esc_html( $field['label'] ); ?>
+						<?php if ( $required ) : ?><span class="sv-lead__req" aria-hidden="true">*</span><?php endif; ?>
+					</span>
+				</label>
+				<?php
+				break;
+
+			case 'textarea':
+				?>
+				<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="4" maxlength="<?php echo esc_attr( (string) ( $field['max'] ?? 2000 ) ); ?>"<?php echo $ph_attr . $req_attr; // phpcs:ignore ?>></textarea>
+				<?php
+				break;
+
+			case 'tel':
+			case 'phone':
+				?>
+				<input type="tel" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" inputmode="tel" autocomplete="tel" maxlength="<?php echo esc_attr( (string) ( $field['max'] ?? 40 ) ); ?>"<?php echo $ph_attr . $mask_attr . $req_attr; // phpcs:ignore ?>>
+				<?php
+				break;
+
+			case 'email':
+				?>
+				<input type="email" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" autocomplete="email" maxlength="<?php echo esc_attr( (string) ( $field['max'] ?? 180 ) ); ?>"<?php echo $ph_attr . $req_attr; // phpcs:ignore ?>>
+				<?php
+				break;
+
+			default:
+				$tipo_html = in_array( $field['type'], array( 'text', 'number', 'date', 'url' ), true ) ? $field['type'] : 'text';
+				$extra     = 'number' === $tipo_html ? ' inputmode="numeric"' : '';
+				$extra    .= 'url' === $tipo_html ? ' inputmode="url"' : '';
+				$extra    .= 'name' === $key ? ' autocomplete="name"' : '';
+				?>
+				<input type="<?php echo esc_attr( $tipo_html ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" maxlength="<?php echo esc_attr( (string) ( $field['max'] ?? 190 ) ); ?>"<?php echo $ph_attr . $mask_attr . $req_attr . $extra; // phpcs:ignore ?>>
+				<?php
+		}
+		?>
+
+		<?php if ( ! empty( $field['help'] ) ) : ?>
+			<span class="sv-lead__help"><?php echo esc_html( $field['help'] ); ?></span>
+		<?php endif; ?>
+	</p>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
  * Renderiza o formulário. Use com o shortcode [savitri_leads].
+ *
+ * Os textos vêm da tela "Formulário". Os atributos do shortcode continuam
+ * valendo para sobrescrever só aquela página.
  *
  * @param array $atts Atributos.
  * @return string HTML.
  */
 function sv_leads_form_html( $atts = array() ) {
+	$form = sv_leads_get_form();
+
 	$atts = shortcode_atts(
 		array(
-			'source'   => 'planilhas-inteligentes',
-			'titulo'   => __( 'Diagnóstico financeiro gratuito', 'savitri-leads' ),
-			'subtitulo' => __( 'Preencha os dados e receba em até 5 dias a análise de 1 indicador do seu negócio.', 'savitri-leads' ),
+			'source'    => 'planilhas-inteligentes',
+			'titulo'    => $form['titulo'],
+			'subtitulo' => $form['subtitulo'],
+			'botao'     => $form['botao'],
 		),
 		$atts,
 		'savitri_leads'
@@ -55,8 +185,12 @@ function sv_leads_form_html( $atts = array() ) {
 	?>
 	<div class="sv-lead" id="formulario">
 		<div class="sv-lead__head">
-			<h3 class="sv-lead__title"><?php echo esc_html( $atts['titulo'] ); ?></h3>
-			<p class="sv-lead__sub"><?php echo esc_html( $atts['subtitulo'] ); ?></p>
+			<?php if ( '' !== (string) $atts['titulo'] ) : ?>
+				<h3 class="sv-lead__title"><?php echo esc_html( $atts['titulo'] ); ?></h3>
+			<?php endif; ?>
+			<?php if ( '' !== (string) $atts['subtitulo'] ) : ?>
+				<p class="sv-lead__sub"><?php echo esc_html( $atts['subtitulo'] ); ?></p>
+			<?php endif; ?>
 		</div>
 
 		<?php if ( 'ok' === $status ) : ?>
@@ -72,7 +206,7 @@ function sv_leads_form_html( $atts = array() ) {
 			<div class="sv-lead__msg sv-lead__msg--erro" role="alert"><?php esc_html_e( 'Não conseguimos registrar agora. Tente novamente ou fale com a gente pelo WhatsApp.', 'savitri-leads' ); ?></div>
 		<?php endif; ?>
 
-		<form class="sv-lead__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
+		<form class="sv-lead__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate data-sv-leads-form>
 			<input type="hidden" name="action" value="sv_leads_submit">
 			<input type="hidden" name="sv_leads_form" value="1">
 			<input type="hidden" name="sv_leads_redirect" value="<?php echo esc_url( $back ); ?>">
@@ -85,55 +219,17 @@ function sv_leads_form_html( $atts = array() ) {
 				<input type="text" id="sv-leads-website" name="sv_leads_website" value="" tabindex="-1" autocomplete="off">
 			</p>
 
-			<?php foreach ( $fields as $key => $field ) : ?>
-				<?php
-				$id       = 'sv-lead-' . $key;
-				$required = ! empty( $field['required'] );
-				$classes  = 'sv-lead__field';
-
-				if ( 'textarea' === $field['type'] ) {
-					$classes .= ' sv-lead__field--full';
-				}
-				?>
-				<p class="<?php echo esc_attr( $classes ); ?>">
-					<label for="<?php echo esc_attr( $id ); ?>">
-						<?php echo esc_html( $field['label'] ); ?>
-						<?php if ( $required ) : ?>
-							<span class="sv-lead__req" aria-hidden="true">*</span>
-						<?php endif; ?>
-					</label>
-
-					<?php if ( 'select' === $field['type'] ) : ?>
-						<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $key ); ?>" <?php echo $required ? 'required' : ''; ?>>
-							<option value=""><?php esc_html_e( 'Selecione…', 'savitri-leads' ); ?></option>
-							<?php foreach ( $field['options'] as $value => $label ) : ?>
-								<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					<?php elseif ( 'textarea' === $field['type'] ) : ?>
-						<textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $key ); ?>" rows="4" maxlength="<?php echo esc_attr( (string) $field['max'] ); ?>" <?php echo $required ? 'required' : ''; ?>></textarea>
-					<?php else : ?>
-						<input
-							type="<?php echo esc_attr( $field['type'] ); ?>"
-							id="<?php echo esc_attr( $id ); ?>"
-							name="<?php echo esc_attr( $key ); ?>"
-							maxlength="<?php echo esc_attr( (string) ( $field['max'] ?? 200 ) ); ?>"
-							<?php echo $required ? 'required' : ''; ?>
-							<?php echo 'tel' === $field['type'] ? 'inputmode="tel" autocomplete="tel"' : ''; ?>
-							<?php echo 'email' === $field['type'] ? 'autocomplete="email"' : ''; ?>
-							<?php echo 'name' === $key ? 'autocomplete="name"' : ''; ?>
-						>
-					<?php endif; ?>
-
-					<?php if ( ! empty( $field['help'] ) ) : ?>
-						<span class="sv-lead__help"><?php echo esc_html( $field['help'] ); ?></span>
-					<?php endif; ?>
-				</p>
-			<?php endforeach; ?>
+			<?php
+			foreach ( $fields as $key => $field ) {
+				echo sv_leads_field_html( $key, $field ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- já escapado dentro.
+			}
+			?>
 
 			<div class="sv-lead__actions">
-				<button type="submit" class="sv-lead__submit"><?php esc_html_e( 'Quero meu diagnóstico gratuito', 'savitri-leads' ); ?></button>
-				<p class="sv-lead__privacy"><?php esc_html_e( 'Seus dados ficam só com a Savitri. Sem spam, contato técnico e confidencial.', 'savitri-leads' ); ?></p>
+				<button type="submit" class="sv-lead__submit"><?php echo esc_html( '' !== (string) $atts['botao'] ? $atts['botao'] : __( 'Enviar', 'savitri-leads' ) ); ?></button>
+				<?php if ( '' !== (string) $form['aviso'] ) : ?>
+					<p class="sv-lead__privacy"><?php echo esc_html( $form['aviso'] ); ?></p>
+				<?php endif; ?>
 			</div>
 		</form>
 	</div>
@@ -160,6 +256,14 @@ function sv_leads_styles() {
 		SV_LEADS_URL . 'assets/leads.css',
 		array(),
 		SV_LEADS_VERSION
+	);
+
+	wp_enqueue_script(
+		'sv-leads-mask',
+		SV_LEADS_URL . 'assets/masks.js',
+		array(),
+		SV_LEADS_VERSION,
+		true
 	);
 }
 add_action( 'wp_enqueue_scripts', 'sv_leads_styles' );

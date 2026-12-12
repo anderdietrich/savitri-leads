@@ -59,9 +59,13 @@ function sv_leads_handle_submit() {
 
 	$data = $clean['data'];
 
+	// Os campos que não são coluna da tabela viajam em `extra` (JSON).
+	$partes = sv_leads_split_lead( $data );
+
 	$lead = array_merge(
-		$data,
+		$partes['colunas'],
 		array(
+			'extra'    => $partes['extra'],
 			'source'   => isset( $_POST['sv_leads_source'] ) ? sanitize_text_field( wp_unslash( $_POST['sv_leads_source'] ) ) : '',
 			'page_url' => isset( $_POST['sv_leads_page'] ) ? esc_url_raw( wp_unslash( $_POST['sv_leads_page'] ) ) : '',
 			'ip'       => $ip,
@@ -74,9 +78,9 @@ function sv_leads_handle_submit() {
 
 	if ( false === $stored ) {
 		// Último recurso: sem tabela gravável, não deixa o lead sumir.
-		set_transient( 'sv_leads_orphan_' . md5( $lead['email'] . microtime() ), $lead, WEEK_IN_SECONDS );
+		set_transient( 'sv_leads_orphan_' . md5( (string) ( $lead['email'] ?? '' ) . microtime() ), $lead, WEEK_IN_SECONDS );
 		sv_leads_send_email( $lead );
-		sv_leads_log( sprintf( 'lead %s <%s> · FALHA ao gravar na planilha · e-mail enviado', $lead['name'], $lead['email'] ) );
+		sv_leads_log( sprintf( 'lead %s <%s> · FALHA ao gravar na planilha · e-mail enviado', (string) ( $lead['name'] ?? '' ), (string) ( $lead['email'] ?? '' ) ) );
 
 		wp_safe_redirect( add_query_arg( 'lead', 'erro', $back ) . '#formulario' );
 		exit;
@@ -88,8 +92,8 @@ function sv_leads_handle_submit() {
 		sprintf(
 			'lead #%d %s <%s> · planilha: ok · e-mail: %s',
 			$stored,
-			$lead['name'],
-			$lead['email'],
+			(string) ( $lead['name'] ?? '' ),
+			(string) ( $lead['email'] ?? '' ),
 			$email_ok ? 'ok' : 'falhou'
 		)
 	);

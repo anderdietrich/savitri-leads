@@ -445,6 +445,8 @@ function sv_leads_admin_assets( $hook ) {
 		'savitri_page_sv-leads',
 		'leads_page_sv-leads-settings',
 		'savitri_page_sv-leads-settings',
+		'savitri_page_sv-leads-form',
+		'leads_page_sv-leads-form',
 	);
 
 	if ( ! in_array( $hook, $pages, true ) ) {
@@ -465,6 +467,17 @@ function sv_leads_admin_assets( $hook ) {
 		SV_LEADS_VERSION,
 		true
 	);
+
+	// O construtor só carrega na tela dele.
+	if ( false !== strpos( $hook, 'sv-leads-form' ) ) {
+		wp_enqueue_script(
+			'sv-leads-builder',
+			SV_LEADS_URL . 'assets/builder.js',
+			array(),
+			SV_LEADS_VERSION,
+			true
+		);
+	}
 }
 add_action( 'admin_enqueue_scripts', 'sv_leads_admin_assets' );
 
@@ -752,6 +765,33 @@ function sv_leads_render_detail( $lead ) {
 							<dd><?php echo nl2br( esc_html( $value ) ); ?></dd>
 						</div>
 					<?php endforeach; ?>
+
+					<?php
+					// Campos criados no construtor (não são coluna da tabela).
+					$extras = json_decode( (string) ( $lead->extra ?? '' ), true );
+
+					if ( is_array( $extras ) ) {
+						foreach ( $extras as $ek => $ev ) {
+							if ( is_array( $ev ) ) {
+								$rotulo_ex = (string) ( $ev['rotulo'] ?? $ek );
+								$valor_ex  = (string) ( $ev['valor'] ?? '' );
+							} else {
+								$rotulo_ex = sv_leads_admin_label( (string) $ek );
+								$valor_ex  = (string) $ev;
+							}
+
+							if ( '' === trim( $valor_ex ) ) {
+								continue;
+							}
+							?>
+							<div class="sv-info__row">
+								<dt><?php echo esc_html( $rotulo_ex ); ?></dt>
+								<dd><?php echo nl2br( esc_html( $valor_ex ) ); ?></dd>
+							</div>
+							<?php
+						}
+					}
+					?>
 
 					<?php if ( $lead->page_url ) : ?>
 						<div class="sv-info__row">
