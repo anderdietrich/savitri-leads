@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.3.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,9 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.3.3 =
+* Atualização automática pelo GitHub: o painel passa a avisar quando sai versão nova, com o changelog e o botão de atualizar.
 
 = 2.1.1 =
 * Nova situação "Desqualificado", entre Qualificado e Ganho: indicador próprio na
