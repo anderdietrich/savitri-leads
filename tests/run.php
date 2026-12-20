@@ -1,4 +1,5 @@
 <?php
+
 function wp_rand( $a = 0, $b = 1000 ) { return random_int( (int) $a, (int) $b ); }
 function wp_generate_password( $len = 12, $extra = true, $special = true ) { return substr( md5( (string) mt_rand() ), 0, (int) $len ); }
 
@@ -13,6 +14,33 @@ if ( ! class_exists( 'WP_Error' ) ) {
 
 
 /* --- stubs exigidos pelo updater/avisos (nenhuma chamada de rede nos testes) --- */
+/**
+ * --- atualização: a pasta do zip ---
+ * Stubs mínimos para exercitar os filtros de instalação sem WordPress.
+ */
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		public $code;
+		public $message;
+		public function __construct( $code = '', $message = '' ) { $this->code = $code; $this->message = $message; }
+		public function get_error_code() { return $this->code; }
+		public function get_error_message() { return $this->message; }
+	}
+}
+if ( ! function_exists( 'trailingslashit' ) ) {
+	function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; }
+}
+if ( ! class_exists( 'SV_Fake_FS' ) ) {
+	class SV_Fake_FS {
+		public $log = array();
+		public $existe = array();
+		public function exists( $p ) { return isset( $this->existe[ $p ] ) || file_exists( $p ); }
+		public function mkdir( $p ) { $this->log[] = array( 'mkdir', $p ); return true; }
+		public function delete( $p, $r = false ) { $this->log[] = array( 'delete', $p ); return true; }
+		public function move( $de, $para ) { $this->log[] = array( 'move', $de, $para ); return true; }
+	}
+}
+
 function wp_remote_get( $url, $args = array() ) {
 	return array( 'code' => 404, 'body' => '{}' );
 }
@@ -377,6 +405,32 @@ require __DIR__ . '/notify.php';
 require __DIR__ . '/handler.php';
 require __DIR__ . '/admin.php';
 
+group( 'Atualização: pasta do zip' );
+
+// O caso real: o zip publicado veio como "a.zip", com a pasta "savitri-savitri-leads/"
+// (ou outra). Sem o filtro, o WordPress instalaria em plugins/<aquela pasta> e
+// deixaria a antiga no lugar — foi o que obrigou a desativar e excluir à mão.
+$GLOBALS['wp_filesystem'] = new SV_Fake_FS();
+
+$r = sv_leads_source_selection( '/tmp/upgrade/outra-pasta', '/tmp/upgrade/', null, array( 'plugin' => 'savitri-leads/savitri-leads.php' ) );
+eq( '/tmp/upgrade/savitri-leads', $r, 'pasta com nome diferente é renomeada para a do plugin' );
+ok( in_array( array( 'move', '/tmp/upgrade/outra-pasta/', '/tmp/upgrade/savitri-leads' ), $GLOBALS['wp_filesystem']->log, true ), 'a pasta é movida para o nome certo' );
+
+// Já com o nome certo, nada é tocado.
+$GLOBALS['wp_filesystem']->log = array();
+$r = sv_leads_source_selection( '/tmp/outro/savitri-leads', '/tmp/outro/', null, array( 'plugin' => 'savitri-leads/savitri-leads.php' ) );
+eq( '/tmp/outro/savitri-leads', $r, 'pasta com o nome certo passa intacta' );
+eq( 0, count( $GLOBALS['wp_filesystem']->log ), 'e nenhum arquivo é mexido' );
+
+// Instalação de tema ou de pacote sem plugin: não interfere.
+eq( '/x/y', sv_leads_source_selection( '/x/y', '/x/', null, array() ), 'sem plugin no contexto, devolve o que veio' );
+eq( '/x/y', sv_leads_source_selection( '/x/y', '/x/', null, array( 'plugin' => 'savitri-leads.php' ) ), 'arquivo solto na raiz: não mexe' );
+
+// Depois da instalação, o destino é a pasta do plugin.
+$up = new stdClass();
+$up->result = array( 'destination' => '/wp-content/plugins/pasta-errada' );
+sv_leads_post_install( true, array( 'plugin' => 'savitri-leads/savitri-leads.php', 'destination' => '/wp-content/plugins/pasta-errada' ), $up );
+eq( '/wp-content/plugins/savitri-leads', $up->result['destination'], 'depois de instalar, o destino é a pasta do plugin' );
 echo "\n----------------------------------------\n";
 printf( "PASS: %d   FAIL: %d\n", $GLOBALS['__pass'], $GLOBALS['__fail'] );
 exit( $GLOBALS['__fail'] > 0 ? 1 : 0 );

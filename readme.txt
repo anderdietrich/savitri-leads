@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,9 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.4.2 =
+* Atualização pelo GitHub: o plugin passa a conferir o nome da pasta dentro do .zip antes de instalar e a substituir a pasta do plugin instalado, em vez de criar uma nova. Era o que fazia a versão nova aparecer ao lado da antiga, obrigando a desativar e excluir à mão quando o zip vinha com outro nome de pasta.
 
 = 2.4.1 =
 * Ícone do menu Savitri: a logo entra como máscara pintada com a cor do item, em 20px, do tamanho dos outros ícones do painel. Antes, quando quem registrava o menu era outro plugin, a logo aparecia grande e escura.
