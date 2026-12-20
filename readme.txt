@@ -4,7 +4,7 @@ Tags: leads, form, landing page, crm, planilha
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.3.4
+Stable tag: 2.4.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,9 @@ lista branca de `orderby`, paginação), o envio completo, honeypot, limite por 
 e o HTML do formulário.
 
 == Changelog ==
+
+= 2.4.1 =
+* Ícone do menu Savitri: a logo entra como máscara pintada com a cor do item, em 20px, do tamanho dos outros ícones do painel. Antes, quando quem registrava o menu era outro plugin, a logo aparecia grande e escura.
 
 = 2.4.0 =
 * O formulário passou a ser editável: tela Savitri > Leads > Formulário, com campos, ordem, textos, máscaras (CPF, CNPJ, telefone, CEP, data, moeda), obrigatoriedade e prévia ao vivo no padrão do painel.

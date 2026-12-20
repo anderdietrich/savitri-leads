@@ -234,16 +234,25 @@ add_action( 'admin_menu', 'sv_leads_order_parent_menu', 9999 );
  */
 function sv_leads_menu_icon_css() {
 	$url = esc_url( sv_leads_menu_icon() );
-	$sel = '#adminmenu #toplevel_page_savitri .wp-menu-image';
+	$sel = '#adminmenu .wp-menu-image img[src$="savitri.svg"],'
+		. '#adminmenu .wp-menu-image img[src$="savitri.png"]';
 
 	printf(
-		'<style id="sv-savitri-menu-icon">%1$s{background-image:none;background-color:currentColor;'
-		. '-webkit-mask:url("%2$s") no-repeat center/18px 18px;mask:url("%2$s") no-repeat center/18px 18px;}'
-		. '%1$s img{display:none;}'
+		'<style id="sv-leads-menu-icon">'
+		// A imagem em si some; quem aparece é a máscara na caixa do ícone.
+		// 20px é o tamanho dos dashicons vizinhos — sem isso a logo aparece
+		// do tamanho do arquivo, bem maior que os outros ícones.
+		. '%1$s{display:none!important;}'
+		. '#adminmenu #toplevel_page_savitri .wp-menu-image,'
+		. '#adminmenu #toplevel_page_savitri .wp-menu-image.svg{'
+		. 'background-image:none!important;background-color:currentColor;'
+		. '-webkit-mask:url("%2$s") no-repeat center/20px 20px;'
+		. 'mask:url("%2$s") no-repeat center/20px 20px;}'
 		. '#adminmenu #toplevel_page_savitri.current .wp-menu-image,'
 		. '#adminmenu #toplevel_page_savitri.wp-has-current-submenu .wp-menu-image,'
 		. '#adminmenu #toplevel_page_savitri:hover .wp-menu-image{background-color:#72aee6;}'
-		. '@media screen and (max-width:782px){%1$s{-webkit-mask-size:28px 28px;mask-size:28px 28px;}}'
+		. '@media screen and (max-width:782px){'
+		. '#adminmenu #toplevel_page_savitri .wp-menu-image{-webkit-mask-size:32px 32px;mask-size:32px 32px;}}'
 		// A tela de configurações fica fora do menu, mas registrada: é o
 		// registro que autoriza a URL a abrir. O CSS só a tira da vista.
 		. '#adminmenu a[href*="page=sv-leads-settings"]{display:none!important;}'
@@ -253,7 +262,7 @@ function sv_leads_menu_icon_css() {
 		$url
 	);
 }
-add_action( 'admin_head', 'sv_leads_menu_icon_css' );
+add_action( 'admin_head', 'sv_leads_menu_icon_css', 999 );
 
 /**
  * Registra a option do e-mail.
